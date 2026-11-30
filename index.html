@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tiệm Ốc PHS - Quán Ốc Vỉa Hè</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #090e1a 100%);
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    #app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      max-height: 100dvh;
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .neon-sign {
+      text-shadow: 0 0 10px rgba(245, 158, 11, 0.7), 0 0 22px rgba(239, 68, 68, 0.45);
+    }
+
+    .btn-game {
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(2px) scale(0.96);
+    }
+    .btn-game:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(0.6);
+    }
+
+    .street-floor {
+      background-color: #162032;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .game-scroll {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(251, 191, 36, 0.45) rgba(15, 23, 42, 0.4);
+    }
+    .game-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .game-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .game-scroll::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.45);
+      border-radius: 9999px;
+    }
+
+    .frost-card {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+      border: 2px solid #93c5fd !important;
+      border-radius: 14px !important;
+      box-shadow: inset 0 4px 8px rgba(186, 230, 253, 0.35), 0 3px 6px rgba(0, 0, 0, 0.45) !important;
+    }
+    .frost-card-active {
+      background: linear-gradient(180deg, #451a03 0%, #1e293b 100%) !important;
+      border: 2px solid #fbbf24 !important;
+      border-radius: 14px !important;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.55), inset 0 3px 6px rgba(253, 224, 71, 0.35) !important;
+    }
+
+    /* Hóa đơn nhiệt nền trắng chữ đen */
+    .receipt-paper {
+      font-family: 'JetBrains Mono', monospace;
+      background: #ffffff !important;
+      color: #090d16 !important;
+      position: relative;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+    .receipt-paper::before,
+    .receipt-paper::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background-size: 16px 10px;
+      background-repeat: repeat-x;
+    }
+    .receipt-paper::before {
+      top: -10px;
+      background-image: linear-gradient(135deg, transparent 50%, #ffffff 50%),
+                        linear-gradient(225deg, transparent 50%, #ffffff 50%);
+    }
+    .receipt-paper::after {
+      bottom: -10px;
+      background-image: linear-gradient(45deg, transparent 50%, #ffffff 50%),
+                        linear-gradient(315deg, transparent 50%, #ffffff 50%);
+      transform: rotate(180deg);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88); }
+      70% { transform: scale(1.03); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- ==================== THANH HUD TRÊN CÙNG ==================== -->
+    <header id="hud-bar" class="hidden shrink-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-amber-500/25 px-3 py-2">
+      <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-2 py-1 rounded-xl">
+          <span class="text-xs">📅</span>
+          <div class="leading-tight">
+            <div class="text-[9px] text-slate-400 font-bold uppercase">Ngày</div>
+            <div id="hud-day" class="text-xs font-extrabold text-amber-400">1</div>
+          </div>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center gap-1.5 bg-slate-800 border border-emerald-500/30 px-2 py-1 rounded-xl">
+          <span class="text-sm">💵</span>
+          <div class="leading-tight">
+            <div class="text-[9px] text-slate-400 font-bold uppercase">Tiền mặt</div>
+            <div id="hud-cash" class="text-xs font-extrabold text-emerald-400">1000k</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-slate-800 border border-amber-500/30 px-2 py-1 rounded-xl">
+          <span class="text-xs">⭐</span>
+          <div class="leading-tight">
+            <div class="text-[9px] text-slate-400 font-bold uppercase">Uy tín</div>
+            <div id="hud-rep" class="text-xs font-extrabold text-amber-300">50</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button id="btn-mute" onclick="toggleMute()" title="Bật/Tắt âm thanh"
+            class="btn-game w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-sm">
+            🔊
+          </button>
+          <button onclick="openRestartModal()" title="Chơi lại từ đầu"
+            class="btn-game w-8 h-8 rounded-xl bg-red-950/70 border border-red-500/40 flex items-center justify-center text-xs">
+            🔄
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+    <main id="main-content" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+      <!-- Render động -->
+    </main>
+
+    <!-- ==================== TOAST THÔNG BÁO ==================== -->
+    <div id="toast-container" class="pointer-events-none fixed top-14 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[390px] flex flex-col items-center gap-1.5"></div>
+
+    <!-- ==================== MODAL CHUNG ==================== -->
+    <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+      <div id="modal-box" class="w-full max-w-[370px] bg-slate-800 border border-slate-600 rounded-2xl p-5 shadow-2xl animate-pop">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. HỆ THỐNG ÂM THANH TỔNG HỢP
+       ========================================================================= */
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      playTone(freq, type, duration, vol = 0.11, delay = 0) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      },
+      pop() { this.playTone(540, 'sine', 0.07, 0.1); },
+      coin() {
+        this.playTone(987, 'triangle', 0.11, 0.13, 0);
+        this.playTone(1318, 'triangle', 0.2, 0.13, 0.08);
+      },
+      buzz() {
+        this.playTone(160, 'sawtooth', 0.16, 0.12, 0);
+        this.playTone(130, 'sawtooth', 0.22, 0.12, 0.12);
+      },
+      register() {
+        this.playTone(700, 'square', 0.07, 0.08, 0);
+        this.playTone(1050, 'square', 0.07, 0.08, 0.08);
+        this.playTone(1400, 'triangle', 0.22, 0.11, 0.16);
+      },
+      warn() { this.playTone(320, 'triangle', 0.12, 0.11, 0); }
+    };
+
+    function toggleMute() {
+      SoundFX.muted = !SoundFX.muted;
+      document.getElementById('btn-mute').textContent = SoundFX.muted ? '🔇' : '🔊';
+      if (!SoundFX.muted) SoundFX.pop();
+    }
+
+    /* =========================================================================
+       2. DỮ LIỆU MENU (KHO TỔNG 8 MÓN) & KINH TẾ
+       ========================================================================= */
+    const FIXED_COSTS = {
+      baseRent: 120,
+      utilities: 30,
+      saucePerServing: 3,
+      staleFine: 30
+    };
+
+    const SNAILS = [
+      { id: 'ngao',       name: 'Ngao',           emoji: '🦪', baseCost: 15,  sell: 35,  delicate: false, tier: 'budget', reqPeakCash: 0,    unlockFee: 0    },
+      { id: 'hau',        name: 'Hàu',            emoji: '🐚', baseCost: 20,  sell: 45,  delicate: true,  tier: 'budget', reqPeakCash: 0,    unlockFee: 0    },
+      { id: 'oc_len',     name: 'Ốc len',         emoji: '🐌', baseCost: 25,  sell: 50,  delicate: false, tier: 'budget', reqPeakCash: 0,    unlockFee: 0    },
+      { id: 'so_huyet',   name: 'Sò huyết',       emoji: '🩸', baseCost: 35,  sell: 70,  delicate: false, tier: 'mid',    reqPeakCash: 0,    unlockFee: 0    },
+      { id: 'oc_huong',   name: 'Ốc hương',       emoji: '✨', baseCost: 50,  sell: 95,  delicate: false, tier: 'mid',    reqPeakCash: 0,    unlockFee: 0    },
+      { id: 'so_diep',    name: 'Sò điệp nướng',  emoji: '🔥', baseCost: 65,  sell: 120, delicate: true,  tier: 'vip',    reqPeakCash: 2500, unlockFee: 500  },
+      { id: 'cum_num',    name: 'Càng cúm núm',   emoji: '🦀', baseCost: 85,  sell: 155, delicate: true,  tier: 'vip',    reqPeakCash: 4500, unlockFee: 800  },
+      { id: 'oc_voi_voi', name: 'Ốc vòi voi',     emoji: '🐘', baseCost: 110, sell: 200, delicate: true,  tier: 'vip',    reqPeakCash: 7500, unlockFee: 1200 }
+    ];
+
+    const DRINKS = [
+      { id: 'tra_da',     name: 'Trà đá',     emoji: '🧊', cost: 1,  sell: 5  },
+      { id: 'bia',        name: 'Bia',        emoji: '🍺', cost: 15, sell: 25 },
+      { id: 'coca',       name: 'Coca',       emoji: '🥤', cost: 7,  sell: 15 },
+      { id: 'soda_chanh', name: 'Soda chanh', emoji: '🍋', cost: 8,  sell: 20 },
+      { id: 'nuoc_mia',   name: 'Nước mía',   emoji: '🎋', cost: 5,  sell: 12 }
+    ];
+
+    const SAUCES = [
+      { id: 'muoi_ot_xanh',   name: 'Muối ớt xanh',   emoji: '🟢', hint: 'Chua cay • Hợp Ngao, Hàu, Ốc hương' },
+      { id: 'mam_toi_ot',     name: 'Mắm tỏi ớt',     emoji: '🌶️', hint: 'Quốc dân • Hợp mọi loại ốc' },
+      { id: 'sung_muoi',      name: 'Sung muối',      emoji: '🫒', hint: 'Đặc sản • Sành ăn & Reviewer mê' },
+      { id: 'sot_trung_muoi', name: 'Sốt trứng muối', emoji: '🟡', hint: 'Béo ngậy • Gen Z & Cặp đôi khoái' },
+      { id: 'sot_me',         name: 'Sốt me',         emoji: '🟤', hint: 'Chua ngọt • Hợp Ốc len, Sò huyết' }
+    ];
+
+    const DAILY_EVENTS = [
+      { id: 'normal', title: 'Trời đẹp mát mẻ', icon: '🌙', desc: 'Gió hiu hiu vỉa hè, lượng khách ổn định, giá nhập bình thường.', priceMod: {}, customerMod: 0, biasType: null },
+      { id: 'storm_price', title: 'Bão biển miền Trung!', icon: '⛈️', desc: 'Giá nhập Ốc hương tăng +15k (65k/phần). Có thể gạch khỏi menu hôm nay!', priceMod: { oc_huong: 15 }, customerMod: -1, biasType: null },
+      { id: 'end_of_month', title: 'Cuối tháng sinh viên cháy túi', icon: '💸', desc: 'Sinh viên kéo tới tìm món bình dân (Ngao, Hàu, Ốc len) rất đông!', priceMod: {}, customerMod: 1, biasType: 'sinh_vien' },
+      { id: 'weekend_nhau', title: 'Đêm cuối tuần - Bão nhậu!', icon: '🍻', desc: 'Dân nhậu tràn ra vỉa hè! Nhu cầu Bia, Sò huyết & món VIP tăng vọt.', priceMod: {}, customerMod: 2, biasType: 'dan_nhau' },
+      { id: 'heavy_rain', title: 'Mưa rào bất chợt', icon: '🌧️', desc: 'Trời đổ mưa nên lượng khách giảm nhẹ. Đừng nhập ốc quá lố kẻo ế!', priceMod: {}, customerMod: -2, biasType: null },
+      { id: 'food_trend', title: 'Trend review ốc lên xu hướng', icon: '📱', desc: 'Nhiều Gen Z & Reviewer ghé quán. Chuẩn bị Sung muối, Sốt trứng muối & món đặc sản!', priceMod: {}, customerMod: 1, biasType: 'reviewer' }
+    ];
+
+    const CUSTOMER_TYPES = {
+      sinh_vien: {
+        name: 'Sinh viên',
+        avatar: '🎒',
+        preferredSnails: ['ngao', 'hau', 'oc_len'],
+        preferredDrinks: ['tra_da', 'nuoc_mia', 'coca'],
+        loveSauces: ['mam_toi_ot', 'sot_me'],
+        hateSauces: [],
+        tipRate: 0.15
+      },
+      dan_nhau: {
+        name: 'Dân nhậu',
+        avatar: '🧔‍♂️',
+        preferredSnails: ['so_huyet', 'hau', 'ngao', 'oc_huong', 'so_diep', 'cum_num', 'oc_voi_voi'],
+        preferredDrinks: ['bia'],
+        loveSauces: ['muoi_ot_xanh', 'mam_toi_ot'],
+        hateSauces: ['sot_trung_muoi'],
+        tipRate: 0.45
+      },
+      genz: {
+        name: 'Gen Z',
+        avatar: '👩‍💻',
+        preferredSnails: ['oc_len', 'oc_huong', 'hau', 'ngao'],
+        preferredDrinks: ['soda_chanh', 'coca', 'nuoc_mia'],
+        loveSauces: ['sot_trung_muoi', 'sot_me'],
+        hateSauces: [],
+        tipRate: 0.25
+      },
+      cap_doi: {
+        name: 'Cặp đôi',
+        avatar: '💑',
+        preferredSnails: ['oc_huong', 'oc_len', 'so_huyet', 'hau'],
+        preferredDrinks: ['soda_chanh', 'nuoc_mia', 'coca'],
+        loveSauces: ['sot_trung_muoi', 'sot_me'],
+        hateSauces: [],
+        tipRate: 0.30
+      },
+      sanh_an: {
+        name: 'Sành ăn',
+        avatar: '🧐',
+        preferredSnails: ['so_huyet', 'oc_len', 'oc_huong', 'so_diep', 'cum_num', 'oc_voi_voi'],
+        preferredDrinks: ['tra_da', 'bia', 'nuoc_mia'],
+        loveSauces: ['sung_muoi', 'muoi_ot_xanh'],
+        hateSauces: [],
+        tipRate: 0.35
+      },
+      reviewer: {
+        name: 'Reviewer',
+        avatar: '🤳',
+        preferredSnails: ['oc_huong', 'so_huyet', 'oc_len', 'so_diep', 'cum_num', 'oc_voi_voi'],
+        preferredDrinks: ['soda_chanh', 'bia', 'nuoc_mia'],
+        loveSauces: ['sung_muoi', 'sot_trung_muoi', 'sot_me'],
+        hateSauces: [],
+        tipRate: 0.40
+      }
+    };
+
+    /* =========================================================================
+       3. TRẠNG THÁI GAME & VÒNG LẶP THỜI GIAN THỰC CHO 4 BÀN ĂN
+       ========================================================================= */
+    let state = {};
+    let shopLoopTimer = null;
+
+    function createInitialState() {
+      const freshStock = {};
+      const oldStock = {};
+      SNAILS.forEach(s => { freshStock[s.id] = 0; oldStock[s.id] = 0; });
+
+      const drinkStock = {};
+      DRINKS.forEach(d => { drinkStock[d.id] = 0; });
+
+      return {
+        screen: 'start',
+        day: 1,
+        cash: 1000,
+        rep: 50,
+        peakCash: 1000,
+        totalDishesSold: 0,
+        marketTab: 'snails',
+        currentEvent: DAILY_EVENTS[0],
+        freshStock,
+        oldStock,
+        drinkStock,
+
+        // Bậc thang tiền mặt bằng theo cột mốc tiền mặt
+        currentRent: 120,
+        triggeredRentMilestones: [],
+
+        // Hệ thống mở khóa món & chọn tối đa 5 món lên thực đơn mỗi ngày
+        unlockedSnailIds: ['ngao', 'hau', 'oc_len', 'so_huyet', 'oc_huong'],
+        activeMenuSnailIds: ['ngao', 'hau', 'oc_len', 'so_huyet', 'oc_huong'],
+
+        shiftElapsedSec: 0,
+        shiftDurationSec: 108,
+        activeDockTab: 'snails',
+        selectedHandItem: null,
+        useOldStockHand: false,
+        tables: [
+          { id: 1, customer: null, dirty: false, eating: false, eatTimer: 0, partialServe: false, served: { snails: [], drinks: [], sauce: null }, patience: 100, maxPatience: 48 },
+          { id: 2, customer: null, dirty: false, eating: false, eatTimer: 0, partialServe: false, served: { snails: [], drinks: [], sauce: null }, patience: 100, maxPatience: 48 },
+          { id: 3, customer: null, dirty: false, eating: false, eatTimer: 0, partialServe: false, served: { snails: [], drinks: [], sauce: null }, patience: 100, maxPatience: 48 },
+          { id: 4, customer: null, dirty: false, eating: false, eatTimer: 0, partialServe: false, served: { snails: [], drinks: [], sauce: null }, patience: 100, maxPatience: 48 }
+        ],
+        spawnCooldown: 4,
+        passerbyNotice: null,
+        passerbyTimer: 0,
+
+        dayStats: resetDayStats(1000),
+        spoiledDelicateList: [],
+        leftoverResolved: false,
+        leftoverDecisionText: '',
+        bankruptcyReason: ''
+      };
+    }
+
+    function resetDayStats(startCash) {
+      return {
+        startCash,
+        purchaseCost: 0,
+        unlockCost: 0,
+        snailRev: 0,
+        drinkRev: 0,
+        tipRev: 0,
+        sauceCost: 0,
+        fineCost: 0,
+        servedCount: 0,
+        rejectedCount: 0,
+        staleIncidents: 0,
+        mamTomDisasters: 0,
+        mamSungHits: 0,
+        reviewHighlights: []
+      };
+    }
+
+    /* =========================================================================
+       4. HÀM TIỆN ÍCH & TÍNH TOÁN CHIẾN THUẬT MENU 5 MÓN
+       ========================================================================= */
+    function getSnailBuyPrice(snailId) {
+      const snail = SNAILS.find(s => s.id === snailId);
+      const mod = (state.currentEvent && state.currentEvent.priceMod[snailId]) || 0;
+      return snail.baseCost + mod;
+    }
+
+    function getActiveMenuSnails() {
+      return SNAILS.filter(s => state.activeMenuSnailIds.includes(s.id));
+    }
+
+    function getTotalSnailsInStock() {
+      return SNAILS.reduce((sum, s) => sum + state.freshStock[s.id] + state.oldStock[s.id], 0);
+    }
+
+    function getMenuVarietyPenalty() {
+      const count = state.activeMenuSnailIds.length;
+      if (count >= 5) return 0;
+      if (count === 4) return 0.05;
+      if (count === 3) return 0.15;
+      if (count === 2) return 0.35;
+      return 0.50;
+    }
+
+    function hasBudgetSnailInMenu() {
+      return getActiveMenuSnails().some(s => s.sell <= 50);
+    }
+
+    function formatShiftClock() {
+      const totalGameMinutes = 540;
+      const elapsedMinutes = Math.floor((state.shiftElapsedSec / state.shiftDurationSec) * totalGameMinutes);
+      const currentTotalMinutes = (17 * 60 + 30) + elapsedMinutes;
+
+      const hour24 = Math.floor(currentTotalMinutes / 60) % 24;
+      const minute = currentTotalMinutes % 60;
+      const ampm = hour24 >= 12 ? 'PM' : 'AM';
+      let hour12 = hour24 % 12;
+      if (hour12 === 0) hour12 = 12;
+
+      return `${hour12}:${String(minute).padStart(2, '0')} ${ampm}`;
+    }
+
+    function updateHUD() {
+      const hud = document.getElementById('hud-bar');
+      if (state.screen === 'start' || state.screen === 'gameover') {
+        hud.classList.add('hidden');
+        return;
+      }
+      hud.classList.remove('hidden');
+      document.getElementById('hud-day').textContent = state.day;
+      const cashEl = document.getElementById('hud-cash');
+      cashEl.textContent = `${state.cash}k`;
+      cashEl.className = `text-xs font-extrabold ${state.cash < getDailyFixedCost() ? 'text-red-400' : 'text-emerald-400'}`;
+
+      const repEl = document.getElementById('hud-rep');
+      repEl.textContent = `${state.rep}/100`;
+      repEl.className = `text-xs font-extrabold ${state.rep >= 70 ? 'text-amber-300' : state.rep <= 30 ? 'text-red-400' : 'text-amber-100'}`;
+    }
+
+    function getDailyFixedCost() {
+      return state.currentRent + FIXED_COSTS.utilities;
+    }
+
+    function checkRentMilestone() {
+      if (state.cash >= 2000 && !state.triggeredRentMilestones.includes('2000')) {
+        state.triggeredRentMilestones.push('2000');
+        state.currentRent = 190;
+        SoundFX.buzz();
+        showModal(`
+          <div class="text-center">
+            <div class="inline-block px-3 py-1 rounded-full bg-red-600/20 border border-red-500/50 text-red-300 text-[10px] font-black uppercase tracking-wider mb-2">
+              ⚠️ BIẾN CỐ BẤT NGỜ
+            </div>
+            <div class="text-4xl mb-2">🤵‍♂️💼📈</div>
+            <h3 class="text-lg font-black text-amber-400 mb-2">Chủ nhà đòi tăng tiền mặt bằng!</h3>
+            <p class="text-xs text-slate-200 leading-relaxed bg-slate-900/90 border border-slate-700 rounded-xl p-3 mb-4 text-left">
+              "Thấy quán dạo này khách ra vào nườm nượp, tiền mặt trong két đã vượt <b>2.000k (2 triệu)</b> nên chủ nhà quyết định điều chỉnh giá thuê!"
+              <br/><br/>
+              💸 Định phí mới: <b class="text-red-400">220k/ngày</b> <span class="text-slate-400">(Mặt bằng 190k + Điện nước 30k)</span>.
+            </p>
+            <button onclick="closeModal()" class="btn-game w-full py-3 rounded-xl bg-amber-500 text-slate-950 font-black text-sm shadow-lg">
+              Cắn răng chấp nhận! 😤
+            </button>
+          </div>
+        `);
+        return;
+      }
+
+      if (state.cash >= 5000 && !state.triggeredRentMilestones.includes('5000')) {
+        state.triggeredRentMilestones.push('5000');
+        state.currentRent = 270;
+        SoundFX.buzz();
+        showModal(`
+          <div class="text-center">
+            <div class="inline-block px-3 py-1 rounded-full bg-red-600/20 border border-red-500/50 text-red-300 text-[10px] font-black uppercase tracking-wider mb-2">
+              🚨 BÃO GIÁ MẶT BẰNG LẦN 2
+            </div>
+            <div class="text-4xl mb-2">🏢💸🔥</div>
+            <h3 class="text-lg font-black text-red-400 mb-2">Chi phí vận hành lên 300k/ngày!</h3>
+            <p class="text-xs text-slate-200 leading-relaxed bg-slate-900/90 border border-slate-700 rounded-xl p-3 mb-4 text-left">
+              "Quán ốc của bạn đã nổi tiếng khắp khu phố với số dư vượt <b>5.000k (5 triệu)</b>! Chủ nhà tăng giá thuê kịch khung và tiền điện nước cũng leo thang."
+              <br/><br/>
+              💸 Định phí mới: <b class="text-red-400">300k/ngày</b> <span class="text-slate-400">(Mặt bằng 270k + Điện nước 30k)</span>. Hãy tận dụng thực đơn 5 món & đặc sản VIP để gánh chi phí!
+            </p>
+            <button onclick="closeModal()" class="btn-game w-full py-3 rounded-xl bg-red-600 text-white font-black text-sm shadow-lg">
+              Chốt đơn, chiến tiếp! 💪
+            </button>
+          </div>
+        `);
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-800 border-amber-400/60 text-amber-100',
+        error: 'bg-red-950 border-red-500 text-red-100',
+        success: 'bg-emerald-950 border-emerald-500 text-emerald-100'
+      };
+      toast.className = `px-3.5 py-2 rounded-xl border text-xs font-bold shadow-xl animate-pop text-center ${styles[type] || styles.info}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2200);
+    }
+
+    function showModal(htmlContent) {
+      const overlay = document.getElementById('modal-overlay');
+      document.getElementById('modal-box').innerHTML = htmlContent;
+      overlay.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function openRestartModal() {
+      SoundFX.pop();
+      showModal(`
+        <div class="text-center">
+          <div class="text-4xl mb-2">🔄</div>
+          <h3 class="text-lg font-extrabold text-white mb-1">Khởi nghiệp lại từ đầu?</h3>
+          <p class="text-xs text-slate-300 mb-5">Dữ liệu hiện tại (Ngày ${state.day}, ${state.cash}k) sẽ bị xóa để bắt đầu lại với 1.000k vốn.</p>
+          <div class="flex gap-2">
+            <button onclick="closeModal()" class="btn-game flex-1 py-2.5 rounded-xl bg-slate-700 text-slate-200 font-bold text-sm">Ở lại</button>
+            <button onclick="confirmRestart()" class="btn-game flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm">Chơi lại</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmRestart() {
+      stopShopLoop();
+      closeModal();
+      startNewGame();
+    }
+
+    /* =========================================================================
+       5. KHỞI TẠO NGÀY & SINH KHÁCH THEO THỰC ĐƠN 5 MÓN ĐÃ CHỌN
+       ========================================================================= */
+    function startNewGame() {
+      SoundFX.coin();
+      state = createInitialState();
+      beginDay(1);
+    }
+
+    function beginDay(dayNum) {
+      stopShopLoop();
+      state.day = dayNum;
+      state.screen = 'market';
+      state.marketTab = 'snails';
+      state.leftoverResolved = false;
+      state.leftoverDecisionText = '';
+      state.dayStats = resetDayStats(state.cash);
+      state.currentEvent = dayNum === 1 ? DAILY_EVENTS[0] : DAILY_EVENTS[Math.floor(Math.random() * DAILY_EVENTS.length)];
+
+      SNAILS.forEach(s => {
+        if (state.oldStock[s.id] > 0 && !state.activeMenuSnailIds.includes(s.id)) {
+          if (state.activeMenuSnailIds.length < 5) {
+            state.activeMenuSnailIds.push(s.id);
+          } else {
+            const replaceableIdx = state.activeMenuSnailIds.findIndex(id => state.oldStock[id] === 0 && state.freshStock[id] === 0);
+            if (replaceableIdx !== -1) state.activeMenuSnailIds[replaceableIdx] = s.id;
+          }
+        }
+      });
+
+      render();
+    }
+
+    function getCurrentShiftPhase() {
+      const ratio = state.shiftElapsedSec / state.shiftDurationSec;
+      if (ratio < 2 / 9) {
+        return {
+          id: 'early',
+          label: '🌆 Tan tầm (Lai rai)',
+          spawnInterval: 9,
+          pool: ['sinh_vien', 'genz', 'cap_doi']
+        };
+      } else if (ratio < 5.5 / 9) {
+        return {
+          id: 'peak',
+          label: '🔥 Giờ Vàng (Đông nghẹt)',
+          spawnInterval: 3,
+          pool: ['sinh_vien', 'genz', 'cap_doi', 'dan_nhau', 'sanh_an', 'reviewer']
+        };
+      } else {
+        return {
+          id: 'late',
+          label: '🦉 Cú Đêm (Dân nhậu)',
+          spawnInterval: 6,
+          pool: ['dan_nhau', 'dan_nhau', 'sanh_an', 'reviewer']
+        };
+      }
+    }
+
+    function createSingleCustomer(phase) {
+      let pool = [...phase.pool];
+      if (state.currentEvent.biasType) {
+        pool.push(state.currentEvent.biasType, state.currentEvent.biasType);
+      }
+      const typeKey = pool[Math.floor(Math.random() * pool.length)];
+      const profile = CUSTOMER_TYPES[typeKey];
+
+      const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const validDrinks = profile.preferredDrinks.filter(d => d !== null);
+      const sauceHintMap = {
+        muoi_ot_xanh: 'Muối ớt xanh',
+        mam_toi_ot: 'Mắm tỏi ớt',
+        sung_muoi: 'Sung muối',
+        sot_trung_muoi: 'Sốt trứng muối',
+        sot_me: 'Sốt me'
+      };
+
+      let availableSnails = profile.preferredSnails.filter(id => state.activeMenuSnailIds.includes(id));
+      let priceRejected = false;
+
+      if (availableSnails.length === 0) {
+        if (typeKey === 'sinh_vien' && !hasBudgetSnailInMenu()) {
+          priceRejected = true;
+          availableSnails = [...state.activeMenuSnailIds];
+        } else {
+          availableSnails = [...state.activeMenuSnailIds];
+        }
+      }
+
+      const roll = Math.random();
+      let wantedSnails = [];
+      let wantedDrinks = [];
+      let wantedSauceId = null;
+      let bonusPatience = 0;
+
+      if (roll < 0.15 && phase.id !== 'peak') {
+        const drinkCount = Math.random() < 0.4 ? 2 : 1;
+        for (let i = 0; i < drinkCount; i++) wantedDrinks.push(pickRandom(validDrinks));
+      } else if (roll < 0.40) {
+        wantedSnails.push(pickRandom(availableSnails));
+      } else if (roll < 0.80) {
+        wantedSnails.push(pickRandom(availableSnails));
+        wantedDrinks.push(pickRandom(validDrinks));
+      } else {
+        bonusPatience = 10;
+        if (Math.random() < 0.55) {
+          wantedSnails.push(pickRandom(availableSnails), pickRandom(availableSnails));
+          wantedDrinks.push(pickRandom(validDrinks));
+        } else {
+          wantedSnails.push(pickRandom(availableSnails));
+          wantedDrinks.push(pickRandom(validDrinks), pickRandom(validDrinks));
+        }
+      }
+
+      if (wantedSnails.length > 0) {
+        wantedSauceId = pickRandom(profile.loveSauces);
+      } else {
+        wantedSauceId = null;
+      }
+
+      return {
+        typeKey,
+        profile,
+        priceRejected,
+        wantedSnails,
+        wantedDrinks,
+        wantedSauceId,
+        sauceHint: wantedSauceId ? sauceHintMap[wantedSauceId] : null,
+        maxPatience: 48 + bonusPatience
+      };
+    }
+
+    function trySpawnPasserbyCustomer() {
+      const emptyTables = state.tables.filter(t => t.customer === null && !t.dirty);
+      if (emptyTables.length === 0) return;
+
+      const phase = getCurrentShiftPhase();
+      const cust = createSingleCustomer(phase);
+
+      if (cust.priceRejected) {
+        state.passerbyNotice = {
+          text: `🎒 Sinh viên nhìn bảng giá toàn món đắt nên quay xe: "Quán nay không bán Ngao/Ốc len hả trời..."`,
+          entered: false
+        };
+        state.passerbyTimer = 5;
+        return;
+      }
+
+      const penalty = getMenuVarietyPenalty();
+      let enterChance = 0.20 + (state.rep / 100) * 0.80 - penalty;
+      if (state.currentEvent.id === 'heavy_rain') enterChance -= 0.18;
+      if (state.currentEvent.id === 'weekend_nhau' && phase.id === 'late') enterChance += 0.15;
+      enterChance = Math.max(0.10, Math.min(0.95, enterChance));
+
+      if (Math.random() <= enterChance) {
+        const targetTable = emptyTables[Math.floor(Math.random() * emptyTables.length)];
+        targetTable.customer = cust;
+        targetTable.partialServe = false;
+        targetTable.served = { snails: [], drinks: [], sauce: null };
+        targetTable.patience = 100;
+        targetTable.maxPatience = cust.maxPatience;
+
+        state.passerbyNotice = {
+          text: `${cust.profile.avatar} ${cust.profile.name} thấy quán đông vui nên ghé vào Bàn ${targetTable.id}!`,
+          entered: true
+        };
+        state.passerbyTimer = 5;
+      } else {
+        let reasons;
+        if (state.activeMenuSnailIds.length <= 3) {
+          reasons = ['nhìn thực đơn thấy ít món quá nên lắc đầu đi tiếp...', 'bảo quán hôm nay nghỉ nhiều món nên qua quán khác...'];
+        } else if (state.rep < 35) {
+          reasons = ['nghe đồn quán này hay làm ẩu nên đi thẳng...', 'nhìn biển hiệu rồi lắc đầu bỏ qua quán kế bên...'];
+        } else {
+          reasons = ['ngó vào thực đơn chút rồi đi dạo tiếp...', 'thấy quán hơi vắng nên phân vân đi thẳng...'];
+        }
+        const reason = reasons[Math.floor(Math.random() * reasons.length)];
+
+        state.passerbyNotice = {
+          text: `🚶 ${cust.profile.name} đi ngang ${reason}`,
+          entered: false
+        };
+        state.passerbyTimer = 5;
+      }
+    }
+
+    /* =========================================================================
+       6. PHASE 1: ĐI CHỢ, MỞ KHÓA MÓN VIP & CHỌN MENU 5 MÓN
+       ========================================================================= */
+    function unlockNewSnail(snailId) {
+      const snail = SNAILS.find(s => s.id === snailId);
+      if (!snail || state.unlockedSnailIds.includes(snailId)) return;
+      if (state.peakCash < snail.reqPeakCash) {
+        SoundFX.warn();
+        return showToast(`Cần đạt đỉnh tiền ${snail.reqPeakCash}k để mở khóa món này!`, 'error');
+      }
+      if (state.cash < snail.unlockFee) {
+        SoundFX.warn();
+        return showToast(`Không đủ ${snail.unlockFee}k tiền mặt để mua công thức!`, 'error');
+      }
+
+      state.cash -= snail.unlockFee;
+      state.dayStats.unlockCost += snail.unlockFee;
+      state.unlockedSnailIds.push(snailId);
+
+      if (state.activeMenuSnailIds.length < 5) {
+        state.activeMenuSnailIds.push(snailId);
+      }
+
+      SoundFX.register();
+      showToast(`🎉 Đã mở khóa đặc sản ${snail.name}!`, 'success');
+      render();
+    }
+
+    function toggleMenuSnail(snailId) {
+      const snail = SNAILS.find(s => s.id === snailId);
+      if (!snail || !state.unlockedSnailIds.includes(snailId)) return;
+
+      const idx = state.activeMenuSnailIds.indexOf(snailId);
+      if (idx !== -1) {
+        if (state.oldStock[snailId] > 0) {
+          SoundFX.warn();
+          return showToast(`Đang có ${state.oldStock[snailId]} phần ${snail.name} trữ đông! Phải đổ bỏ trước mới tắt món được.`, 'error');
+        }
+        if (state.freshStock[snailId] > 0) {
+          SoundFX.warn();
+          return showToast(`Hãy trả lại hết ${snail.name} tươi vừa nhập trước khi gạch khỏi menu!`, 'info');
+        }
+        if (state.activeMenuSnailIds.length <= 1) {
+          SoundFX.warn();
+          return showToast('Thực đơn phải có ít nhất 1 loại ốc!', 'error');
+        }
+        state.activeMenuSnailIds.splice(idx, 1);
+        SoundFX.pop();
+      } else {
+        if (state.activeMenuSnailIds.length >= 5) {
+          SoundFX.warn();
+          return showToast('Thực đơn chỉ được tối đa 5 loại ốc! Hãy tắt bớt 1 món trước.', 'error');
+        }
+        state.activeMenuSnailIds.push(snailId);
+        SoundFX.pop();
+      }
+      render();
+    }
+
+    function discardOldStockInMarket(snailId) {
+      const snail = SNAILS.find(s => s.id === snailId);
+      if (!snail || state.oldStock[snailId] <= 0) return;
+      state.oldStock[snailId] = 0;
+      SoundFX.pop();
+      showToast(`🗑️ Đã đổ bỏ toàn bộ ${snail.name} trữ đông!`, 'info');
+      render();
+    }
+
+    function buyItem(category, id, qty) {
+      if (category === 'snails') {
+        if (!state.activeMenuSnailIds.includes(id)) {
+          SoundFX.warn();
+          return showToast('Hãy bật món này vào thực đơn hôm nay trước khi nhập hàng!', 'info');
+        }
+        const price = getSnailBuyPrice(id);
+        const totalCost = price * qty;
+        if (qty > 0 && state.cash < totalCost) {
+          SoundFX.warn();
+          showToast(`Không đủ tiền! Cần ${totalCost}k (còn ${state.cash}k).`, 'error');
+          return;
+        }
+        if (qty < 0 && state.freshStock[id] < Math.abs(qty)) return;
+        if (qty < 0 && state.dayStats.purchaseCost < price * Math.abs(qty)) {
+          SoundFX.warn();
+          showToast('Chỉ hoàn trả được hàng mới mua hôm nay!', 'error');
+          return;
+        }
+        state.cash -= totalCost;
+        state.dayStats.purchaseCost += totalCost;
+        state.freshStock[id] += qty;
+        SoundFX.pop();
+      } else {
+        const drink = DRINKS.find(d => d.id === id);
+        const totalCost = drink.cost * qty;
+        if (qty > 0 && state.cash < totalCost) {
+          SoundFX.warn();
+          showToast(`Không đủ tiền! Cần ${totalCost}k (còn ${state.cash}k).`, 'error');
+          return;
+        }
+        if (qty < 0) {
+          if (state.drinkStock[id] < Math.abs(qty) || state.dayStats.purchaseCost < drink.cost * Math.abs(qty)) {
+            SoundFX.warn();
+            showToast('Không thể trả lại hàng tồn kho cũ!', 'error');
+            return;
+          }
+        }
+        state.cash -= totalCost;
+        state.dayStats.purchaseCost += totalCost;
+        state.drinkStock[id] += qty;
+        SoundFX.pop();
+      }
+      render();
+    }
+
+    function openShop() {
+      if (state.activeMenuSnailIds.length === 0) {
+        SoundFX.warn();
+        return showToast('Chưa chọn món nào vào thực đơn hôm nay!', 'error');
+      }
+      if (getTotalSnailsInStock() <= 0) {
+        SoundFX.warn();
+        return showToast('Chưa nhập con ốc nào! Hãy mua ít nhất 1 phần ốc.', 'error');
+      }
+      const emptyMenuSnails = getActiveMenuSnails().filter(s => (state.freshStock[s.id] + state.oldStock[s.id]) <= 0);
+      if (emptyMenuSnails.length > 0) {
+        SoundFX.warn();
+        return showToast(`Món "${emptyMenuSnails[0].name}" đang bật trong menu nhưng chưa nhập phần nào!`, 'error');
+      }
+
+      SoundFX.register();
+      state.shiftElapsedSec = 0;
+      state.activeDockTab = 'snails';
+      state.selectedHandItem = null;
+      state.useOldStockHand = false;
+      state.passerbyNotice = null;
+      state.passerbyTimer = 0;
+
+      state.tables.forEach(t => {
+        t.customer = null;
+        t.dirty = false;
+        t.eating = false;
+        t.eatTimer = 0;
+        t.partialServe = false;
+        t.served = { snails: [], drinks: [], sauce: null };
+        t.patience = 100;
+      });
+
+      const firstPhase = getCurrentShiftPhase();
+      let firstCust = createSingleCustomer(firstPhase);
+      if (firstCust.priceRejected) {
+        firstCust = createSingleCustomer({ ...firstPhase, pool: ['genz', 'cap_doi'] });
+      }
+      state.tables[0].customer = firstCust;
+      state.tables[0].patience = 100;
+      state.tables[0].maxPatience = firstCust.maxPatience;
+      state.spawnCooldown = 4;
+
+      state.screen = 'serve';
+      render();
+      startShopLoop();
+    }
+
+    /* =========================================================================
+       7. PHASE 2: QUẢN LÝ 4 BÀN ĂN & DOCK DƯỚI ĐÁY
+       ========================================================================= */
+    function startShopLoop() {
+      stopShopLoop();
+      shopLoopTimer = setInterval(() => {
+        if (state.screen !== 'serve') return;
+
+        state.shiftElapsedSec += 1;
+        if (state.shiftElapsedSec >= state.shiftDurationSec) {
+          stopShopLoop();
+          showToast('⏰ Đã 2:30 AM! Hết giờ bán, đóng cửa kết ca!', 'info');
+          state.tables.forEach(t => {
+            if (t.customer && t.eating) settleTableOrder(t);
+            t.customer = null;
+            t.partialServe = false;
+          });
+          setTimeout(() => enterEndOfDay(), 700);
+          return;
+        }
+
+        if (state.passerbyTimer > 0) {
+          state.passerbyTimer -= 1;
+          if (state.passerbyTimer <= 0) state.passerbyNotice = null;
+        }
+
+        state.spawnCooldown -= 1;
+        if (state.spawnCooldown <= 0) {
+          trySpawnPasserbyCustomer();
+          const phase = getCurrentShiftPhase();
+          state.spawnCooldown = Math.max(2, phase.spawnInterval + (Math.floor(Math.random() * 3) - 1));
+        }
+
+        state.tables.forEach(t => {
+          if (t.customer) {
+            if (t.eating) {
+              t.eatTimer -= 1;
+              if (t.eatTimer <= 0) {
+                t.eating = false;
+                settleTableOrder(t);
+              }
+            } else {
+              const step = 100 / t.maxPatience;
+              t.patience = Math.max(0, t.patience - step);
+
+              if (t.patience <= 0) {
+                SoundFX.buzz();
+                state.rep = Math.max(0, state.rep - 2);
+                state.dayStats.rejectedCount += 1;
+                showToast(`Bàn ${t.id} (${t.customer.profile.name}) đợi lâu quá bỏ về! (-2 ⭐)`, 'error');
+                t.customer = null;
+                t.partialServe = false;
+                t.served = { snails: [], drinks: [], sauce: null };
+              }
+            }
+          }
+        });
+
+        render();
+      }, 1000);
+    }
+
+    function stopShopLoop() {
+      if (shopLoopTimer) {
+        clearInterval(shopLoopTimer);
+        shopLoopTimer = null;
+      }
+    }
+
+    function switchDockTab(tab) {
+      SoundFX.pop();
+      state.activeDockTab = tab;
+      render();
+    }
+
+    function selectDockItem(category, id) {
+      if (category === 'snails') {
+        const snail = SNAILS.find(s => s.id === id);
+        const fresh = state.freshStock[id] || 0;
+        const old = state.oldStock[id] || 0;
+        if (fresh + old <= 0) {
+          SoundFX.warn();
+          showToast(`Hết ${snail.name} trong tủ rồi!`, 'error');
+          return;
+        }
+        state.selectedHandItem = { category: 'snails', id: snail.id, name: snail.name, emoji: snail.emoji };
+        state.useOldStockHand = (fresh === 0 && old > 0);
+      } else if (category === 'drinks') {
+        const drink = DRINKS.find(d => d.id === id);
+        if ((state.drinkStock[id] || 0) <= 0) {
+          SoundFX.warn();
+          showToast(`Tủ lạnh hết ${drink.name} rồi!`, 'error');
+          return;
+        }
+        state.selectedHandItem = { category: 'drinks', id: drink.id, name: drink.name, emoji: drink.emoji };
+      } else if (category === 'sauces') {
+        const sauce = SAUCES.find(sc => sc.id === id);
+        state.selectedHandItem = { category: 'sauces', id: sauce.id, name: sauce.name, emoji: sauce.emoji };
+      }
+      SoundFX.pop();
+      render();
+    }
+
+    function clearHandItem() {
+      SoundFX.pop();
+      state.selectedHandItem = null;
+      render();
+    }
+
+    function tapTable(tableId) {
+      const table = state.tables.find(t => t.id === tableId);
+      if (!table) return;
+
+      if (table.dirty) {
+        table.dirty = false;
+        SoundFX.pop();
+        showToast(`✨ Đã lau sạch Bàn ${tableId}!`, 'success');
+        render();
+        return;
+      }
+
+      if (!table.customer || table.eating) return;
+
+      if (!state.selectedHandItem) {
+        SoundFX.warn();
+        showToast('Chọn món ở khay dưới trước rồi chạm vào bàn!', 'info');
+        return;
+      }
+
+      const { category, id } = state.selectedHandItem;
+      const cust = table.customer;
+
+      if (category === 'snails') {
+        if (cust.wantedSnails.length === 0) {
+          SoundFX.warn();
+          return showToast(`Bàn ${tableId} chỉ gọi nước, không gọi ốc!`, 'info');
+        }
+        const neededCount = cust.wantedSnails.filter(sId => sId === id).length;
+        const servedCount = table.served.snails.filter(item => item.id === id).length;
+        if (neededCount === 0) {
+          SoundFX.warn();
+          return showToast(`Bàn ${tableId} không gọi ${state.selectedHandItem.name}!`, 'error');
+        }
+        if (servedCount >= neededCount) {
+          SoundFX.warn();
+          return showToast(`Bàn ${tableId} đã đủ ${state.selectedHandItem.name} rồi!`, 'info');
+        }
+
+        const wantOld = state.useOldStockHand && state.oldStock[id] > 0;
+        let isOld = false;
+        if (wantOld) {
+          state.oldStock[id] -= 1;
+          isOld = true;
+        } else if (state.freshStock[id] > 0) {
+          state.freshStock[id] -= 1;
+        } else if (state.oldStock[id] > 0) {
+          state.oldStock[id] -= 1;
+          isOld = true;
+        } else {
+          return showToast('Hết loại ốc này trong kho!', 'error');
+        }
+        table.served.snails.push({ id, isOld });
+      } else if (category === 'drinks') {
+        if (cust.wantedDrinks.length === 0) {
+          SoundFX.warn();
+          return showToast(`Bàn ${tableId} không gọi nước uống!`, 'info');
+        }
+        const neededCount = cust.wantedDrinks.filter(dId => dId === id).length;
+        const servedCount = table.served.drinks.filter(dId => dId === id).length;
+        if (neededCount === 0) {
+          SoundFX.warn();
+          return showToast(`Bàn ${tableId} không gọi ${state.selectedHandItem.name}!`, 'error');
+        }
+        if (servedCount >= neededCount) {
+          SoundFX.warn();
+          return showToast(`Bàn ${tableId} đã đủ ${state.selectedHandItem.name} rồi!`, 'info');
+        }
+
+        if (state.drinkStock[id] <= 0) {
+          return showToast('Hết loại nước này rồi!', 'error');
+        }
+        state.drinkStock[id] -= 1;
+        table.served.drinks.push(id);
+      } else if (category === 'sauces') {
+        if (cust.wantedSnails.length === 0 || !cust.wantedSauceId) {
+          SoundFX.warn();
+          return showToast(`Bàn ${tableId} không gọi ốc nên không cần nước chấm!`, 'info');
+        }
+        if (table.served.snails.length === 0) {
+          SoundFX.warn();
+          return showToast(`Phải dọn ốc lên Bàn ${tableId} trước mới đưa nước chấm!`, 'info');
+        }
+        if (id !== cust.wantedSauceId) {
+          SoundFX.warn();
+          return showToast(`Khách gọi ${cust.sauceHint}, không dùng ${state.selectedHandItem.name}!`, 'error');
+        }
+        if (table.served.sauce) {
+          return showToast(`Bàn ${tableId} đã có nước chấm rồi!`, 'info');
+        }
+        table.served.sauce = id;
+        state.cash -= FIXED_COSTS.saucePerServing;
+        state.dayStats.sauceCost += FIXED_COSTS.saucePerServing;
+      }
+
+      SoundFX.pop();
+
+      if (category === 'snails') {
+        const rem = (state.freshStock[id] || 0) + (state.oldStock[id] || 0);
+        if (rem <= 0) state.selectedHandItem = null;
+        else if (state.useOldStockHand && state.oldStock[id] <= 0) state.useOldStockHand = false;
+      } else if (category === 'drinks') {
+        if ((state.drinkStock[id] || 0) <= 0) state.selectedHandItem = null;
+      }
+
+      const snailsDone = table.served.snails.length >= cust.wantedSnails.length;
+      const drinksDone = table.served.drinks.length >= cust.wantedDrinks.length;
+      const sauceDone = cust.wantedSnails.length === 0 || Boolean(table.served.sauce);
+
+      if (snailsDone && drinksDone && sauceDone) {
+        table.eating = true;
+        table.eatTimer = 2;
+      }
+      render();
+    }
+
+    function dismissTableCustomer(tableId, event) {
+      if (event) event.stopPropagation();
+      const table = state.tables.find(t => t.id === tableId);
+      if (!table || !table.customer) return;
+
+      SoundFX.buzz();
+      state.rep = Math.max(0, state.rep - 2);
+      state.dayStats.rejectedCount += 1;
+      showToast(`Đã báo hết món cho Bàn ${tableId} (-2 ⭐)`, 'error');
+
+      table.customer = null;
+      table.eating = false;
+      table.partialServe = false;
+      table.served = { snails: [], drinks: [], sauce: null };
+      render();
+    }
+
+    function servePartialTable(tableId, event) {
+      if (event) event.stopPropagation();
+      const table = state.tables.find(t => t.id === tableId);
+      if (!table || !table.customer || table.eating) return;
+
+      const mainItemsCount = table.served.snails.length + table.served.drinks.length;
+      if (mainItemsCount < 1) {
+        SoundFX.warn();
+        return showToast('Phải dọn ít nhất 1 phần ốc hoặc 1 ly nước mới chốt đơn được!', 'info');
+      }
+
+      table.partialServe = true;
+      table.eating = true;
+      table.eatTimer = 2;
+      SoundFX.pop();
+      showToast(`🙏 Bàn ${tableId} thông cảm ăn tạm các món đã lên (-1 ⭐)`, 'info');
+      render();
+    }
+
+    function settleTableOrder(table) {
+      const cust = table.customer;
+      const hasSnails = table.served.snails.length > 0;
+      const sauceObj = table.served.sauce ? SAUCES.find(sc => sc.id === table.served.sauce) : null;
+
+      // 1. Kiểm tra sự cố ốc ươn
+      const staleDish = table.served.snails.find(item => item.isOld && Math.random() < 0.40);
+      if (staleDish) {
+        const badSnail = SNAILS.find(s => s.id === staleDish.id);
+        SoundFX.buzz();
+        state.cash -= FIXED_COSTS.staleFine;
+        state.dayStats.fineCost += FIXED_COSTS.staleFine;
+        state.dayStats.staleIncidents += 1;
+        state.rep = Math.max(0, state.rep - 15);
+        state.dayStats.reviewHighlights.push('stale');
+        showToast(`🤮 Bàn ${table.id} dính ${badSnail.name} ươn! Đền -${FIXED_COSTS.staleFine}k & -15⭐`, 'error');
+
+        table.customer = null;
+        table.dirty = true;
+        table.partialServe = false;
+        table.served = { snails: [], drinks: [], sauce: null };
+        return;
+      }
+
+      // 2. Kiểm tra nước chấm khách ghét
+      if (sauceObj && cust.profile.hateSauces.includes(sauceObj.id)) {
+        SoundFX.buzz();
+        state.rep = Math.max(0, state.rep - 10);
+        state.dayStats.mamTomDisasters += 1;
+        state.dayStats.reviewHighlights.push('mam_tom_fail');
+        showToast(`😱 Bàn ${table.id} (${cust.profile.name}) bỏ về vì đưa nhầm ${sauceObj.name}! (-10⭐)`, 'error');
+
+        table.customer = null;
+        table.dirty = true;
+        table.partialServe = false;
+        table.served = { snails: [], drinks: [], sauce: null };
+        return;
+      }
+
+      // 3. Đối chiếu từng món & tính tiền
+      const remainingWantedSnails = [...cust.wantedSnails];
+      let snailEarn = 0;
+      let allSnailsMatched = true;
+
+      table.served.snails.forEach(item => {
+        const sObj = SNAILS.find(s => s.id === item.id);
+        const matchIdx = remainingWantedSnails.indexOf(item.id);
+        if (matchIdx !== -1) {
+          remainingWantedSnails.splice(matchIdx, 1);
+          snailEarn += sObj.sell;
+        } else {
+          allSnailsMatched = false;
+          snailEarn += Math.round(sObj.sell * 0.7);
+        }
+      });
+
+      const remainingWantedDrinks = [...cust.wantedDrinks];
+      let drinkEarn = 0;
+      let allDrinksMatched = true;
+
+      table.served.drinks.forEach(dId => {
+        const dObj = DRINKS.find(d => d.id === dId);
+        const matchIdx = remainingWantedDrinks.indexOf(dId);
+        if (matchIdx !== -1) {
+          remainingWantedDrinks.splice(matchIdx, 1);
+          drinkEarn += dObj.sell;
+        } else {
+          allDrinksMatched = false;
+          drinkEarn += Math.round(dObj.sell * 0.7);
+        }
+      });
+
+      let speedStars = 1;
+      if (table.patience > 60) speedStars = 3;
+      else if (table.patience >= 30) speedStars = 2;
+
+      let tip = 0;
+      let repDelta = speedStars;
+
+      if (table.partialServe) {
+        repDelta = -1;
+        SoundFX.warn();
+      } else if (!allSnailsMatched || !allDrinksMatched) {
+        repDelta = -2;
+        SoundFX.warn();
+      } else {
+        if (hasSnails && sauceObj) {
+          const sauceLoved = cust.profile.loveSauces.includes(sauceObj.id);
+          if (sauceLoved) {
+            tip = Math.round(snailEarn * cust.profile.tipRate);
+            if (sauceObj.id === 'sung_muoi') {
+              state.dayStats.mamSungHits += 1;
+              state.dayStats.reviewHighlights.push('mam_sung_win');
+            }
+          }
+        }
+        SoundFX.coin();
+      }
+
+      const totalEarned = snailEarn + drinkEarn + tip;
+      state.cash += totalEarned;
+      if (state.cash > state.peakCash) state.peakCash = state.cash;
+      checkRentMilestone();
+
+      state.rep = Math.max(0, Math.min(100, state.rep + repDelta));
+      state.dayStats.snailRev += snailEarn;
+      state.dayStats.drinkRev += drinkEarn;
+      state.dayStats.tipRev += tip;
+      state.dayStats.servedCount += 1;
+      state.totalDishesSold += 1;
+
+      showToast(
+        `💰 Bàn ${table.id}: +${totalEarned}k${tip > 0 ? ` (Tip +${tip}k!)` : ''} | ${repDelta >= 0 ? '+' : ''}${repDelta}⭐`,
+        repDelta >= 0 ? 'success' : 'info'
+      );
+
+      table.customer = null;
+      table.dirty = hasSnails;
+      table.partialServe = false;
+      table.served = { snails: [], drinks: [], sauce: null };
+    }
+
+    function forceCloseShopEarly() {
+      stopShopLoop();
+      state.tables.forEach(t => {
+        if (t.customer) {
+          if (t.eating) {
+            settleTableOrder(t);
+          } else {
+            state.rep = Math.max(0, state.rep - 2);
+            state.dayStats.rejectedCount += 1;
+            t.customer = null;
+            t.partialServe = false;
+          }
+        }
+      });
+      enterEndOfDay();
+    }
+
+    /* =========================================================================
+       8. PHASE 3: KẾT CA (HÓA ĐƠN LÃI LỖ)
+       ========================================================================= */
+    function enterEndOfDay() {
+      stopShopLoop();
+      SoundFX.register();
+      state.cash -= (state.currentRent + FIXED_COSTS.utilities);
+
+      SNAILS.forEach(s => { state.oldStock[s.id] = 0; });
+
+      state.spoiledDelicateList = [];
+      SNAILS.forEach(s => {
+        if (s.delicate && state.freshStock[s.id] > 0) {
+          state.spoiledDelicateList.push({ name: s.name, qty: state.freshStock[s.id] });
+          state.freshStock[s.id] = 0;
+        }
+      });
+
+      const remainingFreezable = SNAILS.filter(s => !s.delicate && state.freshStock[s.id] > 0);
+      if (remainingFreezable.length === 0) {
+        state.leftoverResolved = true;
+      }
+
+      state.screen = 'eod';
+      render();
+    }
+
+    function resolveLeftovers(action) {
+      SoundFX.pop();
+      if (action === 'discard') {
+        SNAILS.forEach(s => { state.freshStock[s.id] = 0; });
+        state.leftoverDecisionText = '🗑️ Đã đổ bỏ toàn bộ ốc tươi còn dư để bảo vệ uy tín quán.';
+      } else {
+        SNAILS.forEach(s => {
+          if (!s.delicate && state.freshStock[s.id] > 0) {
+            state.oldStock[s.id] = state.freshStock[s.id];
+            state.freshStock[s.id] = 0;
+          }
+        });
+        state.leftoverDecisionText = '❄️ Đã trữ đông ốc ế cho ngày mai (mặc định giữ 1 ô thực đơn & 40% rủi ro ươn!).';
+      }
+      state.leftoverResolved = true;
+      render();
+    }
+
+    function finishEndOfDay() {
+      const totalStock = getTotalSnailsInStock();
+      if (state.cash < 0) {
+        state.bankruptcyReason = `Âm quỹ ${state.cash}k sau khi đóng tiền mặt bằng ${state.currentRent}k và điện nước ${FIXED_COSTS.utilities}k! Chủ nhà đã khóa cổng dẹp tiệm.`;
+        state.screen = 'gameover';
+        SoundFX.buzz();
+        render();
+        return;
+      }
+      if (state.cash < 15 && totalStock === 0) {
+        state.bankruptcyReason = `Chỉ còn đúng ${state.cash}k dính túi, không đủ tiền nhập nổi 1 phần Ngao (15k) cho ngày mai!`;
+        state.screen = 'gameover';
+        SoundFX.buzz();
+        render();
+        return;
+      }
+      beginDay(state.day + 1);
+    }
+
+    function generateSocialReviews() {
+      const reviews = [];
+      const st = state.dayStats;
+      if (st.staleIncidents > 0) {
+        reviews.push({ user: 'Hội Săn Ốc Đêm', stars: '★☆☆☆☆', text: 'Cảnh báo anh em nha! Nay ăn trúng dĩa ốc trữ đông có mùi ươn, chủ quán làm ăn ẩu quá!' });
+      }
+      if (st.mamTomDisasters > 0) {
+        reviews.push({ user: 'Minh Anh (Gen Z)', stars: '★★☆☆☆', text: 'Quán đưa nhầm nước chấm làm tụi mình ăn không nổi luôn trời ơi 😭' });
+      }
+      if (st.mamSungHits > 0) {
+        reviews.push({ user: 'Tùng Review Ẩm Thực', stars: '★★★★★', text: 'Phát hiện quán ốc vỉa hè có món Sung muối chấm cuốn điên! Đỉnh của chóp, phải ghé thử liền!' });
+      }
+      if (reviews.length === 0) {
+        reviews.push({
+          user: st.servedCount >= 5 ? 'Khách Vãng Lai' : 'Bác Hàng Xóm',
+          stars: st.servedCount >= 5 ? '★★★★☆' : '★★★☆☆',
+          text: st.servedCount >= 5
+            ? 'Ốc tươi, lên món nhanh gọn, giá vỉa hè rất hợp lý!'
+            : 'Nay thấy khách ngồi đợi hơi lâu hoặc thiếu món nên nhiều người bỏ về quá.'
+        });
+      }
+      return reviews.slice(0, 2);
+    }
+
+    /* =========================================================================
+       9. RENDER CÁC MÀN HÌNH
+       ========================================================================= */
+    function render() {
+      updateHUD();
+      const main = document.getElementById('main-content');
+
+      if (state.screen === 'start') {
+        main.innerHTML = renderStartScreen();
+      } else if (state.screen === 'market') {
+        main.innerHTML = renderMarketScreen();
+      } else if (state.screen === 'serve') {
+        main.innerHTML = renderServeScreen();
+      } else if (state.screen === 'eod') {
+        main.innerHTML = renderEodScreen();
+      } else if (state.screen === 'gameover') {
+        main.innerHTML = renderGameOverScreen();
+      }
+    }
+
+    function renderStartScreen() {
+      return `
+        <div class="flex-1 flex flex-col justify-between p-6 text-center bg-gradient-to-b from-slate-900 via-slate-900 to-red-950/40 min-h-0 game-scroll">
+          <div class="pt-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/20 border border-red-500/40 text-red-300 text-xs font-bold mb-3">
+              🔥 THỬ THÁCH KHỞI NGHIỆP F&B VỈA HÈ
+            </div>
+            <div class="text-5xl mb-2">🐚🔥🍺</div>
+            <h1 class="text-4xl font-black tracking-tight text-amber-400 neon-sign leading-tight mb-2">
+              TIỆM ỐC PHS
+            </h1>
+            <p class="text-xs text-slate-300 max-w-xs mx-auto leading-relaxed">
+              Vốn khởi nghiệp <b class="text-emerald-400">1.000k</b>. Mỗi tối phải gánh <b class="text-red-400">150k</b> tiền mặt bằng & điện nước. Liệu bạn trụ được bao nhiêu ngày và mở khóa hết đặc sản?
+            </p>
+          </div>
+
+          <div class="my-4 space-y-2 text-left bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 text-xs text-slate-200">
+            <div class="flex items-start gap-2.5">
+              <span class="text-base">📋</span>
+              <div><b class="text-amber-300">Phối thực đơn 5 món:</b> Chọn tối đa 5 loại ốc bán trong ngày theo tin thị trường. Bỏ trống ô thực đơn hoặc thiếu món bình dân sẽ bị giảm khách!</div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="text-base">🔓</span>
+              <div><b class="text-amber-300">Mở khóa đặc sản VIP:</b> Tích lũy vốn đạt <b>2.500k / 4.500k / 7.500k</b> để mở thêm các món hải sản cao cấp.</div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="text-base">🪑</span>
+              <div><b class="text-amber-300">Phục vụ chuẩn xác:</b> Khách gọi 1–4 món. Dọn ốc lên bàn trước rồi mới đưa đúng loại nước chấm!</div>
+            </div>
+          </div>
+
+          <button onclick="startNewGame()" class="btn-game w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 text-white font-black text-base shadow-lg shadow-orange-600/30 border-b-4 border-red-800">
+            BẮT ĐẦU KHỞI NGHIỆP! 🚀
+          </button>
+        </div>
+      `;
+    }
+
+    function renderMarketScreen() {
+      const ev = state.currentEvent;
+      const totalSnails = getTotalSnailsInStock();
+      const totalDrinks = DRINKS.reduce((s, d) => s + state.drinkStock[d.id], 0);
+      const activeCount = state.activeMenuSnailIds.length;
+      const penaltyPct = Math.round(getMenuVarietyPenalty() * 100);
+      const hasBudget = hasBudgetSnailInMenu();
+
+      const snailCards = SNAILS.map(s => {
+        const isUnlocked = state.unlockedSnailIds.includes(s.id);
+        const isInMenu = state.activeMenuSnailIds.includes(s.id);
+        const buyPrice = getSnailBuyPrice(s.id);
+        const priceIncreased = buyPrice > s.baseCost;
+        const fresh = state.freshStock[s.id];
+        const old = state.oldStock[s.id];
+
+        if (!isUnlocked) {
+          const canReachMilestone = state.peakCash >= s.reqPeakCash;
+          const canAffordFee = canReachMilestone && state.cash >= s.unlockFee;
+          return `
+            <div class="bg-slate-900/80 border border-dashed border-slate-700 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0 opacity-75">
+                <div class="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-xl shrink-0">
+                  🔒
+                </div>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-xs text-slate-300">${s.emoji} ${s.name} <span class="text-[10px] text-amber-400">(VIP)</span></div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">
+                    Nhập: <b class="text-slate-300">${s.baseCost}k</b> • Bán: <b class="text-emerald-400">${s.sell}k</b>
+                  </div>
+                  <div class="text-[10px] mt-0.5 ${canReachMilestone ? 'text-emerald-400 font-bold' : 'text-amber-300'}">
+                    Mốc mở: Đỉnh tiền ${s.reqPeakCash}k (${state.peakCash}/${s.reqPeakCash}k)
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="unlockNewSnail('${s.id}')" ${!canAffordFee ? 'disabled' : ''}
+                class="btn-game px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-[10px] shrink-0 text-center leading-tight">
+                Mở khóa<br/>(-${s.unlockFee}k)
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-2xl p-2.5 border transition ${isInMenu ? 'bg-slate-800/95 border-amber-400/50' : 'bg-slate-900/60 border-slate-800 opacity-75'}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-2xl shrink-0">
+                  ${s.emoji}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-extrabold text-sm text-white">${s.name}</span>
+                    ${s.delicate ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/30 font-semibold">Dễ hỏng</span>` : ''}
+                  </div>
+                  <div class="text-xs mt-0.5 flex items-center gap-2">
+                    <span class="${priceIncreased ? 'text-red-400 font-bold' : 'text-amber-300 font-semibold'}">Nhập: ${buyPrice}k${priceIncreased ? ' 🔺' : ''}</span>
+                    <span class="text-slate-400">•</span>
+                    <span class="text-emerald-400 font-semibold">Bán: ${s.sell}k</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                    <span>Tươi: <b class="text-white">${fresh}</b></span>
+                    ${old > 0 ? `
+                      <span class="px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40 font-bold">❄️ Cũ: ${old}</span>
+                      <button onclick="discardOldStockInMarket('${s.id}')" class="text-[10px] underline text-red-400 font-bold">Đổ bỏ</button>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-end gap-1.5 shrink-0">
+                <button onclick="toggleMenuSnail('${s.id}')"
+                  class="btn-game px-2 py-0.5 rounded-lg text-[10px] font-black border ${isInMenu ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                  ${isInMenu ? '✅ Bán hôm nay' : '➕ Đưa vào menu'}
+                </button>
+
+                ${isInMenu ? `
+                  <div class="flex items-center gap-1">
+                    <button onclick="buyItem('snails','${s.id}',-1)" ${fresh <= 0 ? 'disabled' : ''}
+                      class="btn-game w-6 h-6 rounded-md bg-slate-700 text-white font-black text-xs flex items-center justify-center">-</button>
+                    <button onclick="buyItem('snails','${s.id}',1)" ${state.cash < buyPrice ? 'disabled' : ''}
+                      class="btn-game px-1.5 h-6 rounded-md bg-emerald-600/90 text-white font-extrabold text-[10px]">+1</button>
+                    <button onclick="buyItem('snails','${s.id}',3)" ${state.cash < buyPrice * 3 ? 'disabled' : ''}
+                      class="btn-game px-1.5 h-6 rounded-md bg-emerald-600/90 text-white font-extrabold text-[10px]">+3</button>
+                    <button onclick="buyItem('snails','${s.id}',5)" ${state.cash < buyPrice * 5 ? 'disabled' : ''}
+                      class="btn-game px-1.5 h-6 rounded-md bg-emerald-600 text-white font-extrabold text-[10px]">+5</button>
+                  </div>
+                ` : `<span class="text-[10px] text-slate-500 italic">Đang nghỉ bán</span>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const drinkCards = DRINKS.map(d => {
+        const qty = state.drinkStock[d.id];
+        return `
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-2xl shrink-0">
+                ${d.emoji}
+              </div>
+              <div class="min-w-0">
+                <div class="font-extrabold text-sm text-white">${d.name}</div>
+                <div class="text-xs mt-0.5 flex items-center gap-2">
+                  <span class="text-amber-300 font-semibold">Nhập: ${d.cost}k</span>
+                  <span class="text-slate-400">•</span>
+                  <span class="text-emerald-400 font-semibold">Bán: ${d.sell}k</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">
+                  Trong tủ lạnh: <b class="text-sky-300">${qty}</b> <span class="text-[10px] text-slate-500">(Không hỏng)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col justify-between items-end gap-1.5 shrink-0 self-stretch">
+              <div class="flex items-center gap-1">
+                <button onclick="buyItem('drinks','${d.id}',1)" ${state.cash < d.cost ? 'disabled' : ''}
+                  class="btn-game px-1.5 h-6 rounded-md bg-emerald-600/90 text-white font-extrabold text-[10px]">+1</button>
+                <button onclick="buyItem('drinks','${d.id}',3)" ${state.cash < d.cost * 3 ? 'disabled' : ''}
+                  class="btn-game px-1.5 h-6 rounded-md bg-emerald-600/90 text-white font-extrabold text-[10px]">+3</button>
+                <button onclick="buyItem('drinks','${d.id}',5)" ${state.cash < d.cost * 5 ? 'disabled' : ''}
+                  class="btn-game px-1.5 h-6 rounded-md bg-emerald-600/90 text-white font-extrabold text-[10px]">+5</button>
+                <button onclick="buyItem('drinks','${d.id}',10)" ${state.cash < d.cost * 10 ? 'disabled' : ''}
+                  class="btn-game px-1.5 h-6 rounded-md bg-emerald-600 text-white font-extrabold text-[10px]">+10</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="buyItem('drinks','${d.id}',-1)" ${qty <= 0 ? 'disabled' : ''}
+                  class="btn-game w-6 h-5 rounded-md bg-slate-700 text-white font-black text-xs flex items-center justify-center">-</button>
+                <button onclick="buyItem('drinks','${d.id}',1)" ${state.cash < d.cost ? 'disabled' : ''}
+                  class="btn-game w-6 h-5 rounded-md bg-sky-500 text-slate-950 font-black text-xs flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div class="flex-1 min-h-0 game-scroll p-3 space-y-2.5">
+            <div class="bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-red-500/20 border border-amber-400/40 rounded-2xl p-2.5">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="text-lg">${ev.icon}</span>
+                <span class="text-xs font-extrabold uppercase tracking-wide text-amber-300">Tin thị trường Ngày ${state.day}: ${ev.title}</span>
+              </div>
+              <p class="text-[11px] text-slate-200 leading-relaxed">${ev.desc}</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-700 rounded-xl p-2 space-y-1 text-[11px]">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-300 font-bold">📋 Thực đơn hôm nay: <b class="text-amber-400">${activeCount}/5 món</b></span>
+                <span class="${penaltyPct > 0 ? 'text-amber-300 font-bold' : 'text-emerald-400 font-bold'}">
+                  ${penaltyPct > 0 ? `⚠️ Thiếu món: -${penaltyPct}% khách` : '✨ Đủ 5 món (0% phạt)'}
+                </span>
+              </div>
+              ${!hasBudget ? `
+                <div class="text-[10px] text-rose-300 font-semibold">
+                  ⚠️ Thực đơn không có món ≤ 50k: Nhóm Sinh viên sẽ bỏ đi 100%!
+                </div>
+              ` : ''}
+              <div class="text-[10px] text-slate-400">
+                💸 Định phí kết ca: <b class="text-red-300">${getDailyFixedCost()}k</b> (Mặt bằng ${state.currentRent}k + Điện nước ${FIXED_COSTS.utilities}k)
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-2xl border border-slate-700">
+              <button onclick="state.marketTab='snails'; SoundFX.pop(); render();"
+                class="py-1.5 rounded-xl text-xs font-extrabold transition ${state.marketTab === 'snails' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400'}">
+                🐚 Kho Ốc (${totalSnails})
+              </button>
+              <button onclick="state.marketTab='drinks'; SoundFX.pop(); render();"
+                class="py-1.5 rounded-xl text-xs font-extrabold transition ${state.marketTab === 'drinks' ? 'bg-sky-500 text-slate-950 shadow' : 'text-slate-400'}">
+                🍺 Nước Uống (${totalDrinks})
+              </button>
+            </div>
+
+            <div class="space-y-2 pb-1">
+              ${state.marketTab === 'snails' ? snailCards : drinkCards}
+            </div>
+          </div>
+
+          <div class="shrink-0 p-3 bg-slate-900/95 border-t border-slate-800">
+            <button onclick="openShop()"
+              class="btn-game w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-red-600 text-white font-black text-base shadow-lg shadow-red-600/25 border-b-4 border-red-800">
+              Mở Quán Bán Thôi! 🔥 (${activeCount} món • ${totalSnails} phần)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderServeScreen() {
+      const phase = getCurrentShiftPhase();
+      const penalty = getMenuVarietyPenalty();
+      const enterPct = Math.round(Math.max(10, Math.min(95, (0.20 + (state.rep / 100) * 0.80 - penalty) * 100)));
+      const menuSnails = getActiveMenuSnails();
+
+      const tablesHtml = state.tables.map(t => {
+        if (t.dirty) {
+          return `
+            <div onclick="tapTable(${t.id})"
+              class="btn-game rounded-2xl border-2 border-amber-500/70 bg-amber-950/35 p-2.5 flex flex-col items-center justify-center text-center min-h-[156px] cursor-pointer">
+              <div class="text-2xl mb-1">🐚🦴🧻</div>
+              <span class="text-xs font-extrabold text-amber-300">Bàn ${t.id}: Khách đã về</span>
+              <span class="mt-1.5 px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-[11px] shadow">
+                🧽 Dọn bàn
+              </span>
+            </div>
+          `;
+        }
+        if (t.eating) {
+          return `
+            <div class="rounded-2xl border-2 border-emerald-500/60 bg-emerald-950/30 p-2.5 flex flex-col items-center justify-center text-center min-h-[156px]">
+              <div class="text-3xl mb-1">${t.customer.profile.avatar}😋</div>
+              <span class="text-xs font-extrabold text-emerald-300">Bàn ${t.id} đang ăn...</span>
+              <span class="text-[10px] text-slate-300 mt-0.5">Chuẩn bị thanh toán (${t.eatTimer}s)</span>
+            </div>
+          `;
+        }
+        if (!t.customer) {
+          return `
+            <div class="rounded-2xl border-2 border-dashed border-slate-700/80 bg-slate-900/40 p-2.5 flex flex-col items-center justify-center text-center min-h-[156px]">
+              <div class="flex items-center gap-2 opacity-40 mb-1">
+                <span class="w-4 h-4 rounded bg-red-600 inline-block"></span>
+                <span class="w-10 h-7 rounded-lg bg-slate-600 border border-slate-500 flex items-center justify-center text-[10px] font-bold">Bàn ${t.id}</span>
+                <span class="w-4 h-4 rounded bg-red-600 inline-block"></span>
+              </div>
+              <span class="text-[11px] text-slate-500 font-semibold">Bàn trống</span>
+            </div>
+          `;
+        }
+
+        const cust = t.customer;
+        const patienceColor = t.patience > 50 ? 'bg-emerald-400' : t.patience > 25 ? 'bg-amber-400' : 'bg-red-500';
+        const canTap = Boolean(state.selectedHandItem);
+        const hasMainServed = (t.served.snails.length + t.served.drinks.length) >= 1;
+
+        const orderLines = [];
+
+        const tempServedSnails = t.served.snails.map(item => item.id);
+        cust.wantedSnails.forEach(sId => {
+          const sObj = SNAILS.find(s => s.id === sId);
+          const foundIdx = tempServedSnails.indexOf(sId);
+          const isServed = foundIdx !== -1;
+          if (isServed) tempServedSnails.splice(foundIdx, 1);
+
+          orderLines.push(`
+            <div class="flex items-center justify-between font-bold text-slate-900">
+              <span class="truncate">${sObj.emoji} ${sObj.name}</span>
+              <span>${isServed ? '✅' : '⏳'}</span>
+            </div>
+          `);
+        });
+
+        const tempServedDrinks = [...t.served.drinks];
+        cust.wantedDrinks.forEach(dId => {
+          const dObj = DRINKS.find(d => d.id === dId);
+          const foundIdx = tempServedDrinks.indexOf(dId);
+          const isServed = foundIdx !== -1;
+          if (isServed) tempServedDrinks.splice(foundIdx, 1);
+
+          orderLines.push(`
+            <div class="flex items-center justify-between font-bold text-sky-800">
+              <span class="truncate">${dObj.emoji} ${dObj.name}</span>
+              <span>${isServed ? '✅' : '⏳'}</span>
+            </div>
+          `);
+        });
+
+        if (cust.wantedSauceId) {
+          const scObj = SAUCES.find(sc => sc.id === cust.wantedSauceId);
+          orderLines.push(`
+            <div class="flex items-center justify-between font-extrabold text-rose-700">
+              <span class="truncate">${scObj.emoji} ${cust.sauceHint}</span>
+              <span>${t.served.sauce ? '✅' : '⏳'}</span>
+            </div>
+          `);
+        }
+
+        const placedIcons = [
+          ...t.served.snails.map(item => SNAILS.find(s => s.id === item.id).emoji),
+          ...t.served.drinks.map(dId => DRINKS.find(d => d.id === dId).emoji),
+          ...(t.served.sauce ? [SAUCES.find(sc => sc.id === t.served.sauce).emoji] : [])
+        ];
+
+        return `
+          <div onclick="tapTable(${t.id})"
+            class="btn-game relative rounded-2xl border-2 p-2.5 flex flex-col justify-between min-h-[156px] cursor-pointer transition
+              ${canTap ? 'border-amber-400/80 bg-slate-800/95 shadow-lg shadow-amber-500/10' : 'border-slate-600 bg-slate-800/90'}">
+            
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <span class="text-[10px] font-black text-amber-300 bg-slate-950/70 px-1.5 py-0.5 rounded">Bàn ${t.id}</span>
+              <div class="flex-1 h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                <div class="h-full ${patienceColor} transition-all duration-300" style="width:${t.patience}%"></div>
+              </div>
+              <button onclick="dismissTableCustomer(${t.id}, event)" title="Báo hết món"
+                class="w-5 h-5 rounded bg-red-950/90 border border-red-500/50 text-red-300 text-[10px] font-bold flex items-center justify-center">
+                ✕
+              </button>
+            </div>
+
+            <div class="flex items-start gap-2 my-0.5">
+              <div class="flex flex-col items-center shrink-0">
+                <span class="text-2xl leading-none">${cust.profile.avatar}</span>
+                <span class="text-[9px] font-bold text-slate-300 mt-0.5 max-w-[52px] truncate">${cust.profile.name}</span>
+              </div>
+
+              <div class="flex-1 bg-amber-50 text-slate-900 rounded-xl p-1.5 border border-amber-300 shadow-inner text-[10px] leading-tight space-y-0.5">
+                ${orderLines.join('')}
+              </div>
+            </div>
+
+            <div class="mt-1 pt-1 border-t border-slate-700/80 flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-xs bg-red-600 inline-block shrink-0"></span>
+                <div class="flex items-center gap-0.5 text-xs">
+                  ${placedIcons.length > 0
+                    ? placedIcons.map(ic => `<span class="px-1 py-0.5 rounded bg-slate-900 border border-slate-700">${ic}</span>`).join('')
+                    : `<span class="text-[9px] text-slate-500 italic">Trống</span>`
+                  }
+                </div>
+              </div>
+
+              ${hasMainServed ? `
+                <button onclick="servePartialTable(${t.id}, event)" title="Hết nguyên liệu món còn lại? Xin lỗi khách để chốt đơn các món đã lên"
+                  class="btn-game px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/60 text-amber-300 font-extrabold text-[9px] shrink-0">
+                  Ăn tạm (-1⭐)
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      let dockCardsHtml = '';
+      if (state.activeDockTab === 'snails') {
+        const displaySnails = [...menuSnails];
+        if (displaySnails.length < 5) {
+          for (const s of SNAILS) {
+            if (!displaySnails.some(item => item.id === s.id)) {
+              displaySnails.push(s);
+              if (displaySnails.length === 5) break;
+            }
+          }
+        }
+
+        dockCardsHtml = displaySnails.map(s => {
+          const isInMenu = state.activeMenuSnailIds.includes(s.id);
+          const fresh = state.freshStock[s.id] || 0;
+          const old = state.oldStock[s.id] || 0;
+          const total = isInMenu ? (fresh + old) : 0;
+          const isSelected = state.selectedHandItem && state.selectedHandItem.category === 'snails' && state.selectedHandItem.id === s.id;
+          return `
+            <button onclick="selectDockItem('snails', '${s.id}')" ${total <= 0 ? 'disabled' : ''}
+              class="btn-game relative rounded-xl p-1.5 flex flex-col items-center justify-between h-[74px] ${isSelected ? 'frost-card-active' : 'frost-card'}">
+              ${old > 0 && isInMenu ? `<span class="absolute -top-1.5 -left-1 bg-cyan-600 text-white text-[9px] font-black px-1 rounded border border-cyan-300">❄️${old}</span>` : ''}
+              <span class="absolute -top-1.5 -right-1 bg-slate-950 text-white text-[10px] font-black px-1.5 rounded-md border border-slate-500">${total}</span>
+              <span class="text-2xl mt-1 leading-none">${s.emoji}</span>
+              <span class="text-[10px] font-extrabold text-white leading-tight text-center truncate w-full">${s.name}</span>
+            </button>
+          `;
+        }).join('');
+      } else if (state.activeDockTab === 'drinks') {
+        dockCardsHtml = DRINKS.map(d => {
+          const qty = state.drinkStock[d.id] || 0;
+          const isSelected = state.selectedHandItem && state.selectedHandItem.category === 'drinks' && state.selectedHandItem.id === d.id;
+          return `
+            <button onclick="selectDockItem('drinks', '${d.id}')" ${qty <= 0 ? 'disabled' : ''}
+              class="btn-game relative rounded-xl p-1.5 flex flex-col items-center justify-between h-[74px] ${isSelected ? 'frost-card-active' : 'frost-card'}">
+              <span class="absolute -top-1.5 -right-1 bg-slate-950 text-sky-300 text-[10px] font-black px-1.5 rounded-md border border-sky-500/60">${qty}</span>
+              <span class="text-2xl mt-1 leading-none">${d.emoji}</span>
+              <span class="text-[10px] font-extrabold text-white leading-tight text-center truncate w-full">${d.name}</span>
+            </button>
+          `;
+        }).join('');
+      } else if (state.activeDockTab === 'sauces') {
+        dockCardsHtml = SAUCES.map(sc => {
+          const isSelected = state.selectedHandItem && state.selectedHandItem.category === 'sauces' && state.selectedHandItem.id === sc.id;
+          return `
+            <button onclick="selectDockItem('sauces', '${sc.id}')"
+              class="btn-game relative rounded-xl p-1.5 flex flex-col items-center justify-between h-[74px] ${isSelected ? 'frost-card-active' : 'frost-card'}">
+              <span class="absolute -top-1.5 -right-1 bg-amber-500 text-slate-950 text-[9px] font-black px-1 rounded">3k</span>
+              <span class="text-2xl mt-1 leading-none">${sc.emoji}</span>
+              <span class="text-[9px] font-extrabold text-white leading-tight text-center truncate w-full">${sc.name}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        dockCardsHtml = `
+          <div class="col-span-5 h-[74px] bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div class="text-[11px] text-slate-300 leading-tight">
+              <div>Đã phục vụ: <b class="text-emerald-400">${state.dayStats.servedCount}</b> • Bỏ về: <b class="text-red-400">${state.dayStats.rejectedCount}</b></div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Đồng hồ quán: <b class="text-amber-300">${formatShiftClock()}</b> (Đóng 2:30 AM)</div>
+            </div>
+            <button onclick="forceCloseShopEarly()"
+              class="btn-game px-3 py-2 rounded-xl bg-red-600 text-white font-extrabold text-xs shrink-0">
+              Đóng cửa Kết ca 🧾
+            </button>
+          </div>
+        `;
+      }
+
+      const hand = state.selectedHandItem;
+      const canToggleOldOnHand = hand && hand.category === 'snails' &&
+        (state.freshStock[hand.id] > 0) && (state.oldStock[hand.id] > 0);
+
+      return `
+        <div class="flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+          <!-- NỬA TRÊN: KHÔNG GIAN QUÁN VỚI 4 BỘ BÀN GHẾ -->
+          <div class="flex-1 min-h-0 street-floor p-2.5 flex flex-col justify-between game-scroll">
+            <div class="space-y-1.5 mb-2">
+              <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2">
+                <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+                  <span class="text-amber-300">${phase.label}</span>
+                  <span class="text-white bg-slate-800 px-2 py-0.5 rounded-md border border-amber-500/40 font-mono text-xs">
+                    🕒 ${formatShiftClock()}
+                  </span>
+                  <span class="text-emerald-300" title="Tỉ lệ khách ghé vào dựa trên Uy tín & Thực đơn">Hút khách: ${enterPct}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700/80">
+                  <div class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-all duration-1000 linear"
+                       style="width: ${Math.max(0, 100 - (state.shiftElapsedSec / state.shiftDurationSec) * 100)}%">
+                  </div>
+                </div>
+              </div>
+
+              <div class="w-full">
+                ${state.passerbyNotice ? `
+                  <div class="w-full text-center text-[11px] font-semibold px-3 py-1.5 rounded-xl border leading-snug
+                    ${state.passerbyNotice.entered
+                      ? 'bg-emerald-950/85 border-emerald-500/40 text-emerald-200'
+                      : 'bg-slate-900/95 border-slate-700 text-slate-300 italic'}">
+                    ${state.passerbyNotice.text}
+                  </div>
+                ` : `
+                  <div class="w-full text-center text-[10px] text-slate-400 bg-slate-900/60 border border-slate-800/80 rounded-xl px-3 py-1.5">
+                    🏮 Quán mở từ 5:30 PM – 2:30 AM • Uy tín càng cao khách ghé càng đông
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 my-auto">
+              ${tablesHtml}
+            </div>
+          </div>
+
+          <!-- NỬA DƯỚI: THANH DOCK ĐIỀU KHIỂN GHIM CỐ ĐỊNH DƯỚI ĐÁY -->
+          <div class="shrink-0 bg-gradient-to-b from-slate-800 to-slate-950 border-t-2 border-amber-400/50 shadow-[0_-8px_25px_rgba(0,0,0,0.6)]">
+            <div class="flex items-center justify-between px-3 py-1.5 bg-slate-900/95 border-b border-slate-700/80 min-h-[38px]">
+              ${hand ? `
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-lg leading-none">${hand.emoji}</span>
+                  <span class="text-xs font-extrabold text-amber-300 truncate">
+                    ${hand.name}${hand.category === 'snails' && state.useOldStockHand ? ' (❄️Cũ)' : ''} – bấm vào bàn
+                  </span>
+                  ${canToggleOldOnHand ? `
+                    <button onclick="state.useOldStockHand = !state.useOldStockHand; SoundFX.pop(); render();"
+                      class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${state.useOldStockHand ? 'bg-cyan-500 text-slate-950 border-cyan-300' : 'bg-slate-800 text-cyan-300 border-cyan-500/40'}">
+                      ${state.useOldStockHand ? 'Đang lấy ❄️Cũ' : 'Đổi ❄️Cũ'}
+                    </button>
+                  ` : ''}
+                </div>
+                <button onclick="clearHandItem()"
+                  class="btn-game px-2.5 py-1 rounded-lg bg-amber-950 border border-amber-500/60 text-amber-200 font-extrabold text-xs flex items-center gap-1 shrink-0">
+                  <span>❌</span> Cất
+                </button>
+              ` : `
+                <div class="text-xs text-slate-400 font-semibold">
+                  👆 Chọn món bên dưới rồi chạm vào bàn khách để phục vụ
+                </div>
+              `}
+            </div>
+
+            <div class="grid grid-cols-5 gap-1.5 px-2.5 pt-2.5 pb-2">
+              ${dockCardsHtml}
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5 px-2.5 pb-2.5">
+              <button onclick="switchDockTab('snails')"
+                class="btn-game py-1.5 rounded-xl border text-center flex flex-col items-center justify-center
+                  ${state.activeDockTab === 'snails' ? 'bg-amber-500/25 border-amber-400 text-amber-300' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                <span class="text-base leading-none">🐚</span>
+                <span class="text-[10px] font-extrabold mt-0.5">Tủ ốc</span>
+              </button>
+
+              <button onclick="switchDockTab('drinks')"
+                class="btn-game py-1.5 rounded-xl border text-center flex flex-col items-center justify-center
+                  ${state.activeDockTab === 'drinks' ? 'bg-sky-500/25 border-sky-400 text-sky-300' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                <span class="text-base leading-none">🍺</span>
+                <span class="text-[10px] font-extrabold mt-0.5">Đồ uống</span>
+              </button>
+
+              <button onclick="switchDockTab('sauces')"
+                class="btn-game py-1.5 rounded-xl border text-center flex flex-col items-center justify-center
+                  ${state.activeDockTab === 'sauces' ? 'bg-rose-500/25 border-rose-400 text-rose-300' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                <span class="text-base leading-none">🌶️</span>
+                <span class="text-[10px] font-extrabold mt-0.5">Nước chấm</span>
+              </button>
+
+              <button onclick="switchDockTab('guide')"
+                class="btn-game py-1.5 rounded-xl border text-center flex flex-col items-center justify-center
+                  ${state.activeDockTab === 'guide' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                <span class="text-base leading-none">📒</span>
+                <span class="text-[10px] font-extrabold mt-0.5">Sổ ca</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEodScreen() {
+      const st = state.dayStats;
+      const totalRev = st.snailRev + st.drinkRev + st.tipRev;
+      const totalExp = st.purchaseCost + st.unlockCost + st.sauceCost + st.fineCost + state.currentRent + FIXED_COSTS.utilities;
+      const netProfit = totalRev - totalExp;
+      const reviews = generateSocialReviews();
+
+      const leftoverSnails = SNAILS.filter(s => !s.delicate && state.freshStock[s.id] > 0);
+      const leftoverSunkCost = leftoverSnails.reduce((sum, s) => sum + state.freshStock[s.id] * getSnailBuyPrice(s.id), 0);
+
+      return `
+        <div class="flex-1 min-h-0 game-scroll p-4 space-y-5">
+          <div class="receipt-paper rounded-sm p-4 my-2">
+            <div class="text-center border-b-2 border-dashed border-black pb-2.5 mb-3">
+              <div class="text-xs font-extrabold tracking-widest uppercase text-black">TIỆM ỐC PHS</div>
+              <div class="text-base font-black text-black">HÓA ĐƠN KẾT CA - NGÀY ${state.day}</div>
+              <div class="text-[10px] font-semibold text-neutral-700">Đã phục vụ: ${st.servedCount} bàn • Bỏ về: ${st.rejectedCount}</div>
+            </div>
+
+            <div class="space-y-1.5 text-xs text-black">
+              <div class="flex justify-between">
+                <span>Doanh thu bán ốc</span>
+                <span class="font-bold">+${st.snailRev}k</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Doanh thu nước uống</span>
+                <span class="font-bold">+${st.drinkRev}k</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Tiền Tip khách bo</span>
+                <span class="font-bold">+${st.tipRev}k</span>
+              </div>
+
+              <div class="border-t border-dashed border-neutral-400 my-2 pt-2 space-y-1.5">
+                <div class="flex justify-between">
+                  <span>(-) Tiền nhập hàng sáng nay</span>
+                  <span>-${st.purchaseCost}k</span>
+                </div>
+                ${st.unlockCost > 0 ? `
+                  <div class="flex justify-between font-bold">
+                    <span>(-) Phí mở khóa công thức món mới</span>
+                    <span>-${st.unlockCost}k</span>
+                  </div>
+                ` : ''}
+                <div class="flex justify-between">
+                  <span>(-) Phí pha nước chấm (3k/phần)</span>
+                  <span>-${st.sauceCost}k</span>
+                </div>
+                ${st.fineCost > 0 ? `
+                  <div class="flex justify-between text-red-700 font-bold">
+                    <span>(-) Phạt đền bù ốc ươn</span>
+                    <span>-${st.fineCost}k</span>
+                  </div>
+                ` : ''}
+                <div class="flex justify-between">
+                  <span>(-) Tiền thuê mặt bằng</span>
+                  <span>-${state.currentRent}k</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>(-) Tiền điện, nước, đá</span>
+                  <span>-${FIXED_COSTS.utilities}k</span>
+                </div>
+              </div>
+
+              <div class="border-t-2 border-black pt-2 mt-2 flex justify-between items-center text-sm font-black">
+                <span>LÃI / LỖ HÔM NAY</span>
+                <span class="${netProfit >= 0 ? 'text-emerald-700' : 'text-red-700'}">
+                  ${netProfit >= 0 ? '+' : ''}${netProfit}k
+                </span>
+              </div>
+              <div class="flex justify-between text-xs font-extrabold pt-1">
+                <span>Số dư tiền mặt hiện tại:</span>
+                <span class="${state.cash < 0 ? 'text-red-700' : 'text-black'}">${state.cash}k</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3.5 space-y-2.5">
+            <div class="text-xs font-extrabold uppercase text-amber-400 flex items-center gap-1.5">
+              <span>📱</span> Góc Review Mạng Xã Hội Hôm Nay
+            </div>
+            ${reviews.map(r => `
+              <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2.5">
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="font-bold text-white">${r.user}</span>
+                  <span class="text-amber-400 tracking-tighter">${r.stars}</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">"${r.text}"</p>
+              </div>
+            `).join('')}
+          </div>
+
+          ${state.spoiledDelicateList.length > 0 ? `
+            <div class="bg-rose-950/60 border border-rose-500/40 rounded-xl p-3 text-xs text-rose-200">
+              🐚 <b>Hải sản dễ hỏng bán ế (${state.spoiledDelicateList.map(i => `${i.qty} ${i.name}`).join(', ')}):</b> Không thể trữ đông qua ngày nên buộc phải đổ bỏ!
+            </div>
+          ` : ''}
+
+          ${!state.leftoverResolved && leftoverSnails.length > 0 ? `
+            <div class="bg-slate-800 border-2 border-amber-500/50 rounded-2xl p-3.5 space-y-3">
+              <div>
+                <div class="text-sm font-extrabold text-amber-300">⚠️ Còn ốc tươi bán không hết!</div>
+                <p class="text-xs text-slate-300 mt-1">
+                  Còn dư: <b>${leftoverSnails.map(s => `${state.freshStock[s.id]} ${s.name}`).join(', ')}</b> (~${leftoverSunkCost}k vốn). Bạn tính sao?
+                </p>
+              </div>
+              <div class="grid grid-cols-1 gap-2">
+                <button onclick="resolveLeftovers('discard')"
+                  class="btn-game py-2.5 px-3 rounded-xl bg-slate-700 border border-slate-500 text-white text-xs font-bold text-left flex items-center justify-between">
+                  <span>🗑️ Đổ bỏ hết (An toàn uy tín 100%)</span>
+                  <span class="text-red-300">Mất vốn</span>
+                </button>
+                <button onclick="resolveLeftovers('freeze')"
+                  class="btn-game py-2.5 px-3 rounded-xl bg-cyan-950 border border-cyan-500/60 text-cyan-200 text-xs font-bold text-left flex items-center justify-between">
+                  <span>❄️ Trữ đông bán mai (Tiết kiệm vốn)</span>
+                  <span class="text-amber-300">40% rủi ro ươn</span>
+                </button>
+              </div>
+            </div>
+          ` : (state.leftoverDecisionText ? `
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-xs text-slate-200">
+              ${state.leftoverDecisionText}
+            </div>
+          ` : '')}
+
+          <button onclick="finishEndOfDay()" ${!state.leftoverResolved ? 'disabled' : ''}
+            class="btn-game w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-base shadow-lg border-b-4 border-orange-800">
+            ${state.cash < 0 ? 'Xem Kết Cục Quán 😭' : `Sang Ngày ${state.day + 1} ➡️`}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderGameOverScreen() {
+      return `
+        <div class="flex-1 flex flex-col justify-center p-5 min-h-0 game-scroll">
+          <div class="bg-amber-50 text-slate-900 rounded-2xl p-5 border-4 border-red-600 shadow-2xl text-center relative overflow-hidden">
+            <div class="inline-block border-2 border-red-600 text-red-600 font-black text-xs px-3 py-1 rounded uppercase tracking-widest mb-3 -rotate-2">
+              THÔNG BÁO CHÍNH THỨC
+            </div>
+            <div class="text-5xl mb-2">📉🏚️😭</div>
+            <h2 class="text-2xl font-black text-red-700 leading-tight mb-2">
+              CHÍNH THỨC VỠ NỢ<br/>DẸP TIỆM ỐC!
+            </h2>
+            <p class="text-xs text-slate-700 bg-red-50 border border-red-200 rounded-xl p-3 mb-4 font-medium">
+              ${state.bankruptcyReason}
+            </p>
+
+            <div class="grid grid-cols-3 gap-2 mb-5 text-center">
+              <div class="bg-white border border-slate-200 rounded-xl p-2">
+                <div class="text-[10px] text-slate-500 font-bold uppercase">Trụ được</div>
+                <div class="text-lg font-black text-slate-900">${state.day} ngày</div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-2">
+                <div class="text-[10px] text-slate-500 font-bold uppercase">Đã bán</div>
+                <div class="text-lg font-black text-amber-600">${state.totalDishesSold} bàn</div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-2">
+                <div class="text-[10px] text-slate-500 font-bold uppercase">Đỉnh tiền</div>
+                <div class="text-lg font-black text-emerald-600">${state.peakCash}k</div>
+              </div>
+            </div>
+
+            <button onclick="startNewGame()"
+              class="btn-game w-full py-3.5 rounded-xl bg-red-600 text-white font-black text-base shadow-lg border-b-4 border-red-900">
+              Khởi Nghiệp Lại 🔄
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.onload = function () {
+      state = createInitialState();
+      render();
+    };
+  </script>
+</body>
+</html>
