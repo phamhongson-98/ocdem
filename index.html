@@ -723,6 +723,7 @@
         passerbyTimer: 0,
         walkerAnimId: 0,
         walkerAvatar: '',
+        vipSpawnedToday: 0,
 
         dayStats: resetDayStats(700),
         spoiledDelicateList: [],
@@ -1273,9 +1274,15 @@
       }
 
       const hasMysteryOnFloor = state.tables.some(t => t.customer && t.customer.typeKey === 'khach_bi_an');
+      const dailyVipCap = (ev.id === 'food_trend' || state.tableCount >= 4) ? 2 : 1;
+      const canSpawnMystery =
+        phase.id !== 'early' &&
+        !hasMysteryOnFloor &&
+        state.vipSpawnedToday < dailyVipCap;
+
       const mysteryChance = 0.15 + (ev.mysteryBonus || 0);
       let typeKey;
-      if (phase.id !== 'early' && !hasMysteryOnFloor && Math.random() < mysteryChance) {
+      if (canSpawnMystery && Math.random() < mysteryChance) {
         typeKey = 'khach_bi_an';
       } else {
         typeKey = pool[Math.floor(Math.random() * pool.length)];
@@ -1409,6 +1416,9 @@
       if (Math.random() <= enterChance) {
         const targetTable = emptyTables[Math.floor(Math.random() * emptyTables.length)];
         targetTable.customer = cust;
+        if (cust.typeKey === 'khach_bi_an') {
+          state.vipSpawnedToday += 1;
+        }
         targetTable.partialServe = false;
         targetTable.served = { snails: [], drinks: [], sauce: null };
         targetTable.patience = 100;
@@ -1668,6 +1678,7 @@
       state.useOldStockHand = false;
       state.passerbyNotice = null;
       state.passerbyTimer = 0;
+      state.vipSpawnedToday = 0;
 
       state.tables.forEach(t => {
         t.customer = null;
