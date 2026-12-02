@@ -62,7 +62,6 @@
       filter: grayscale(0.6);
     }
 
-    /* Viền sáng nhấp nháy cho Tutorial Ngày 0 */
     @keyframes tutPulse {
       0%, 100% {
         box-shadow: 0 0 0 2px #fde047, 0 0 16px rgba(250, 204, 21, 0.75);
@@ -270,6 +269,11 @@
           class="btn-game w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-sm shrink-0">
           🔊
         </button>
+
+        <button id="btn-home" onclick="requestGoHome()" title="Về Màn Hình Chính"
+          class="btn-game w-8 h-8 rounded-xl bg-slate-800 border border-amber-500/40 hover:border-amber-400 flex items-center justify-center text-sm shrink-0">
+          🏠
+        </button>
       </div>
     </header>
 
@@ -285,11 +289,23 @@
       </div>
     </div>
 
+    <!-- ==================== MODAL XÁC NHẬN VỀ MÀN HÌNH CHÍNH ==================== -->
+    <div id="home-confirm-overlay" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+      <div id="home-confirm-modal" class="w-full max-w-[380px] bg-slate-900 border-2 border-rose-500/70 rounded-3xl p-4 shadow-2xl animate-pop">
+        <!-- Nội dung cảnh báo mất dữ liệu ngày đang chơi dở -->
+      </div>
+    </div>
+
     <!-- ==================== TOAST THÔNG BÁO ==================== -->
     <div id="toast-container" class="pointer-events-none fixed top-14 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[390px] flex flex-col items-center gap-1.5"></div>
   </div>
 
   <script>
+    /* Chặn double-tap zoom & pinch zoom trên điện thoại */
+    document.addEventListener('gesturestart', function (e) {
+      e.preventDefault();
+    }, { passive: false });
+
     /* =========================================================================
        1. HỆ THỐNG ÂM THANH TỔNG HỢP
        ========================================================================= */
@@ -634,44 +650,6 @@
     /* =========================================================================
        3. HỆ THỐNG HƯỚNG DẪN NGÀY 0 (TUTORIAL ENGINE)
        ========================================================================= */
-    /*
-      Các bước tutStep ở Ngày 0:
-      --- PHA ĐI CHỢ ---
-      'mkt_weather'   : Giới thiệu Thời tiết -> bấm Tiếp theo
-      'mkt_suppliers' : Giới thiệu 3 chợ -> bấm Tiếp theo
-      'mkt_buy_ngao'  : Bấm +1 Ngao (15k)
-      'mkt_buy_diep'  : Bấm +1 Sò điệp nướng 2 lần -> đủ 2 phần (130k)
-      'mkt_buy_huong' : Bấm +1 Ốc hương (50k)
-      'mkt_tab_drinks': Bấm sang tab Nước Uống
-      'mkt_buy_trada' : Bấm +1 Trà đá (1k)
-      'mkt_buy_bia'   : Bấm +1 Bia 2 lần -> đủ 2 lon (30k)
-      'mkt_buy_soda'  : Bấm +1 Soda chanh (8k) -> Tổng tiền nhập = 234k (còn 366k)
-      'mkt_open'      : Giới thiệu thời gian mở cửa & bấm "Mở Quán Bán Thôi!"
-      --- PHA PHỤC VỤ ---
-      'srv_c1_pick_snail' : Khách 1 (Sinh viên - Bàn 1): Chọn Ngao
-      'srv_c1_tap_table'  : Chạm Bàn 1 dọn Ngao
-      'srv_c1_tab_drink'  : Chuyển tab Đồ uống
-      'srv_c1_pick_drink' : Chọn Trà đá
-      'srv_c1_tap_drink'  : Chạm Bàn 1 dọn Trà đá
-      'srv_c1_tab_sauce'  : Chuyển tab Nước chấm
-      'srv_c1_pick_sauce' : Chọn Mắm tỏi ớt
-      'srv_c1_tap_sauce'  : Chạm Bàn 1 dọn Mắm tỏi ớt -> chờ ăn 2s
-      'srv_c1_clean'      : Chạm Bàn 1 để dọn bàn bẩn
-      'srv_c2_intro'      : Khách 2 (Khách Bí Ẩn VIP - Bàn 2): Giải thích luật VIP -> bấm Bắt đầu phục vụ VIP
-      'srv_c2_tab_snail'  : Chuyển về tab Tủ ốc
-      'srv_c2_pick_snail' : Chọn Sò điệp nướng (lần 1)
-      'srv_c2_tap_snail1' : Chạm Bàn 2 (lần 1)
-      'srv_c2_tap_snail2' : Chạm Bàn 2 (lần 2 - đang cầm sẵn Sò điệp)
-      'srv_c2_tab_drink'  : Chuyển tab Đồ uống
-      'srv_c2_pick_drink' : Chọn Bia
-      'srv_c2_tap_drink1' : Chạm Bàn 2 (lần 1)
-      'srv_c2_tap_drink2' : Chạm Bàn 2 (lần 2 - đang cầm sẵn Bia)
-      'srv_c2_tab_sauce'  : Chuyển tab Nước chấm
-      'srv_c2_pick_sauce' : Chọn Sung muối
-      'srv_c2_tap_sauce'  : Chạm Bàn 2 -> chờ ăn 2s -> Chủ tịch bo nóng!
-      'srv_c3_free'       : Khách 3 (Gen Z - Bàn 1): Người chơi tự phục vụ 100%!
-      'srv_time_flash'    : Nhấp nháy thanh thời gian giới thiệu hết ngày 2:30 AM -> bấm Kết ca Ngày 0
-    */
     function isDayZero() {
       return state.day === 0 && state.isTutorial;
     }
@@ -892,7 +870,7 @@
     }
 
     /* =========================================================================
-       4. TRẠNG THÁI GAME, LƯU TRỮ LOCALSTORAGE & HỘP MÙ 4 Ô NHÁY + LẮC 1S
+       4. TRẠNG THÁI GAME, LƯU ĐIỂM MỐC ĐẦU/CUỐI NGÀY & XÁC NHẬN VỀ HOME
        ========================================================================= */
     const SAVE_KEY = 'tiem_oc_phs_save_v4';
     let state = {};
@@ -1009,7 +987,8 @@
       render();
     }
 
-    function saveGameState() {
+    /* Chỉ gọi saveDayCheckpoint() tại đầu ngày (beginDay) hoặc cuối ngày đã chốt sổ (eod) */
+    function saveDayCheckpoint() {
       try {
         if (!state || state.screen === 'start' || state.screen === 'gameover' || isDayZero()) return;
         const dataToSave = {
@@ -1062,9 +1041,64 @@
       }
     }
 
-    function returnToMainMenu() {
+    /* Bấm nút ngôi nhà nhỏ trên HUD */
+    function requestGoHome() {
+      SoundFX.warn();
+      if (state.screen === 'eod' && state.leftoverResolved) {
+        return returnToMainMenu(true);
+      }
+      const overlay = document.getElementById('home-confirm-overlay');
+      const modal = document.getElementById('home-confirm-modal');
+      const dayZero = isDayZero();
+      const prevDay = Math.max(0, state.day - 1);
+
+      modal.innerHTML = `
+        <div class="text-center mb-3">
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-2xl mx-auto mb-2">
+            ⚠️🏠
+          </div>
+          <h3 class="text-base font-black text-white">Về Màn Hình Chính?</h3>
+          <p class="text-xs text-slate-200 mt-1.5 leading-relaxed">
+            ${dayZero
+              ? 'Bạn đang chơi dở <b class="text-amber-300">Ngày 0 (Ca học việc)</b>. Nếu thoát ra bây giờ sẽ <b class="text-rose-400">mất toàn bộ tiến độ học việc</b> hiện tại.'
+              : `Bạn đang chơi dở <b class="text-amber-300">Ngày ${state.day}</b>! Nếu về màn hình chính lúc này, hệ thống sẽ <b class="text-rose-400">hủy toàn bộ dữ liệu của Ngày ${state.day}</b> và chỉ giữ lại dữ liệu đã chốt từ <b class="text-emerald-400">${prevDay >= 1 ? `cuối Ngày ${prevDay}` : 'đầu Ngày 1'}</b> để bạn chơi lại.`
+            }
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <button onclick="confirmGoHomeDiscardToday()"
+            class="btn-game w-full py-3 rounded-xl bg-rose-600 text-white font-black text-xs shadow-lg">
+            ${dayZero ? 'Đồng ý thoát về Màn hình chính' : `Chấp nhận mất Ngày ${state.day} & Về Màn hình chính`}
+          </button>
+          <button onclick="cancelGoHome()"
+            class="btn-game w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold text-xs">
+            Ở lại chơi tiếp Ngày ${state.day} ↩️
+          </button>
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+    }
+
+    function cancelGoHome() {
+      SoundFX.pop();
+      document.getElementById('home-confirm-overlay').classList.add('hidden');
+    }
+
+    function confirmGoHomeDiscardToday() {
+      document.getElementById('home-confirm-overlay').classList.add('hidden');
+      returnToMainMenu(false);
+    }
+
+    function returnToMainMenu(saveCurrent = false) {
       stopShopLoop();
-      saveGameState();
+      if (blindBoxAnimTimer) {
+        clearInterval(blindBoxAnimTimer);
+        blindBoxAnimTimer = null;
+      }
+      if (saveCurrent) {
+        saveDayCheckpoint();
+      }
       SoundFX.pop();
       state.screen = 'start';
       render();
@@ -1520,6 +1554,10 @@
           }
         }
       });
+
+      /* Lưu điểm mốc đầu ngày (tức là toàn bộ thành quả chốt từ ngày hôm trước) */
+      state.blindBoxOffer = null;
+      saveDayCheckpoint();
 
       state.blindBoxOffer = generateBlindBoxOfferIfEligible();
       render();
@@ -2008,7 +2046,6 @@
           t.patience = 100;
         });
 
-        // Khách 1 Ngày 0: Sinh viên
         state.tables[0].customer = {
           typeKey: 'sinh_vien',
           profile: CUSTOMER_TYPES.sinh_vien,
@@ -2244,8 +2281,6 @@
               }
             }
           });
-
-          saveGameState();
         }
 
         if (needFullRender) {
@@ -2540,7 +2575,6 @@
       const ev = state.currentEvent || DAILY_EVENTS[0];
       const repMult = ev.repMult || 1;
 
-      // Xử lý chuẩn xác dòng tiền Ngày 0 để kết ca vừa tròn đúng 700k
       if (isDayZero()) {
         let snailEarn = 0;
         let drinkEarn = 0;
@@ -2548,28 +2582,6 @@
         table.served.drinks.forEach(dId => { drinkEarn += DRINKS.find(d => d.id === dId).sell; });
 
         if (cust.typeKey === 'khach_bi_an') {
-          // Khách 1: 35+5 = 40k; Khách 2 VIP: 240+50 = 290k; Khách 3: 95+20 = 115k -> Tổng bán = 445k
-          // Vốn đầu = 600k; Nhập chợ = -234k; Nước chấm = -9k; Cuối ngày thuê+điện = -90k
-          // Để cuối ca còn đúng 700k: 600 - 234 - 9 - 90 + 445 + Tip = 700 => Tip = -12?
-          // Điều chỉnh phần bo Chủ tịch: Nếu tổng thu 3 khách = 445k, 600 - 234 - 9 - 90 + 445 = 712k ->
-          // Chỉ cần giảm bo hoặc điều chỉnh chi phí Ngày 0:
-          // Ta tính chính xác: Mục tiêu cuối ngày = 700k.
-          // Hiện tại trước Khách 3: đã thu Khách 1 (40k) + Khách 2 (290k + tipVIP).
-          // Khách 3 cố định thu 115k (không tip) và tốn 3k nước chấm, cuối ngày tốn 90k thuê+điện.
-          // Nên sau khi thanh toán xong Khách 3, cash cần bằng 790k!
-          // Trước Khách 2: cash = 600 - 234 - 3 (nc1) + 40 (k1) = 403k.
-          // Khách 2 tốn 3k nước chấm (còn 400k), thu 290k bán hàng (lên 690k) + tipVIP = 100k => lên 790k!
-          // Sau đó Khách 3 tốn 3k nước chấm (787k) + thu 115k (902k) -> cuối ngày trừ 90k = 812k?
-          // Khoan! Hãy tính lại chính xác từng đồng:
-          // Trước Khách 2: cash = 403k.
-          // Khách 2: -3k nước chấm -> 400k. Thu 290k -> 690k.
-          // Khách 3: -3k nước chấm -> 687k. Thu 115k -> 802k.
-          // Cuối ngày: -90k -> 712k.
-          // Vậy muốn cuối ngày = 700k thì Khách 3 có tip = 0k và Khách 2 bo = 0k, hoặc giảm giá bán ưu đãi khai trương Ngày 0!
-          // Tốt nhất: Chủ tịch VIP bo nóng +50k, và cuối ngày trích "Quỹ học việc Sư phụ (-62k)" hoặc tính thẳng tip = 50k và giảm 62k học phí!
-          // Thậm chí gọn hơn nữa:
-          // Cho Khách 2 (VIP) bo nóng +50k (tổng cash lên 740k), Khách 3 thu 115k (-3k nc -> 852k),
-          // Cuối ngày trừ 90k thuê & điện nước -> còn 762k, và Sư phụ thu lại "62k tiền cọc đồng phục" -> Vừa tròn 700k!
           const vipTip = 50;
           const totalEarned = snailEarn + drinkEarn + vipTip;
           state.cash += totalEarned;
@@ -2816,7 +2828,6 @@
       }
       state.cash -= (state.currentRent + FIXED_COSTS.utilities);
 
-      // Ngày 0: Chốt hoàn trả cọc học việc sao cho số dư cuối ngày vừa tròn đúng 700k
       if (isDayZero()) {
         const diffTo700 = state.cash - 700;
         if (diffTo700 !== 0) {
@@ -2841,6 +2852,7 @@
       const remainingFreezable = SNAILS.filter(s => !s.delicate && state.freshStock[s.id] > 0);
       if (remainingFreezable.length === 0) {
         state.leftoverResolved = true;
+        saveDayCheckpoint();
       }
 
       state.screen = 'eod';
@@ -2866,6 +2878,7 @@
         state.leftoverDecisionText = '❄️ Đã trữ đông ốc ế cho ngày mai (mặc định giữ 1 ô thực đơn & 50% rủi ro ươn!).';
       }
       state.leftoverResolved = true;
+      saveDayCheckpoint();
       render();
     }
 
@@ -3121,7 +3134,6 @@
 
     function render() {
       updateHUD();
-      saveGameState();
       const main = document.getElementById('main-content');
 
       const prevScroller = main.querySelector('.game-scroll');
@@ -4052,7 +4064,7 @@
             </button>
 
             ${!dayZero && state.cash >= 0 ? `
-              <button onclick="returnToMainMenu()" ${!state.leftoverResolved ? 'disabled' : ''}
+              <button onclick="returnToMainMenu(true)" ${!state.leftoverResolved ? 'disabled' : ''}
                 class="btn-game w-full py-3 rounded-2xl bg-slate-800 border border-slate-600 text-slate-200 font-bold text-sm">
                 Về Màn Hình Chính 🏠
               </button>
@@ -4105,19 +4117,6 @@
       state = createInitialState();
       render();
     };
-    document.addEventListener('gesturestart', function (e) {
-  e.preventDefault();
-}, { passive: false });
-
-let lastTouchEnd = 0;
-document.addEventListener('touchend', function (e) {
-  const now = Date.now();
-  if (now - lastTouchEnd <= 300) {
-    e.preventDefault();
-  }
-  lastTouchEnd = now;
-}, { passive: false });
   </script>
-  
 </body>
 </html>
